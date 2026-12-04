@@ -1,12 +1,14 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-export type SignUpState = { error: string } | { success: true } | null;
+import { redirect } from "next/navigation";
+
+export type AuthState = { error: string } | { success: true } | null;
 
 export async function signUp(
-  _prevState: SignUpState,
+  _prevState: AuthState,
   formData: FormData,
-): Promise<SignUpState> {
+): Promise<AuthState> {
   const email = formData.get("email");
   const password = formData.get("password");
   if (
@@ -24,4 +26,12 @@ export async function signUp(
   });
   if (res.error) return { error: res.error.message };
   return { success: true };
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  const res = await supabase.auth.signOut({ scope: "local" });
+
+  if (res.error) console.error(res.error);
+  redirect("/");
 }

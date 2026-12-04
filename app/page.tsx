@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Suspense } from "react";
+import { SignOutForm } from "@/app/(auth)/_components/sign-out-form";
 
 export default function Home() {
   return (
@@ -22,9 +23,14 @@ const CurrentUser = async () => {
     return (
       <div>
         <p>You&apos;re not logged in.</p>
-        <Link href="/signup">Go to sign up</Link>
+        <Link href="/sign-up">Go to sign up</Link>
       </div>
     );
 
-  return <h2>Logged in as {data.claims.email}</h2>;
+  return (
+    <div>
+      <h1>Logged in as {data.claims.email}</h1>
+      <SignOutForm />
+    </div>
+  );
 };

@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { signUp } from "./actions";
+import { signUp } from "@/app/(auth)/actions";
 
 export function SignUpForm() {
   const [state, formAction, isPending] = useActionState(signUp, null);
