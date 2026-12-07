@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { signUp } from "@/app/(auth)/actions";
+import Link from "next/link";
 
 export function SignUpForm() {
   const [state, formAction, isPending] = useActionState(signUp, null);
@@ -8,13 +9,25 @@ export function SignUpForm() {
   return (
     <div>
       <form action={formAction}>
-        <input
-          type="email"
-          name="email"
-          placeholder="lookingforajob@employment.com"
-          required
-        />
-        <input type="password" name="password" required />
+        <div>
+          <input
+            className="border"
+            type="email"
+            name="email"
+            placeholder="lookingforajob@employment.com"
+            autoComplete="email"
+            required
+          />
+        </div>
+        <div>
+          <input
+            className="border"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            required
+          />
+        </div>
         <button disabled={isPending}>
           {isPending ? "Signing up..." : "Sign up"}
         </button>
@@ -23,6 +36,14 @@ export function SignUpForm() {
           <p>Check your email to confirm your account.</p>
         )}
       </form>
+      <div>
+        <p>
+          Already have an account? Go to{" "}
+          <Link href="/sign-in" className="underline">
+            sign in
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
