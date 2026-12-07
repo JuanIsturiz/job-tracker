@@ -23,7 +23,12 @@ const CurrentUser = async () => {
     return (
       <div>
         <p>You&apos;re not logged in.</p>
-        <Link href="/sign-up">Go to sign up</Link>
+        <p>
+          Go to{" "}
+          <Link href="/sign-in" className="underline">
+            sign in
+          </Link>
+        </p>
       </div>
     );
 

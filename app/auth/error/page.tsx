@@ -5,7 +5,12 @@ export default function AuthErrorPage() {
     <div>
       <h1>That link didn&apos;t work</h1>
       <p>The link may be invalid, expired, or already used.</p>
-      <Link href="/sign-up">Go back to sign up</Link>
+      <p>
+        Go back to{" "}
+        <Link href="/sign-up" className="underline">
+          sign up
+        </Link>
+      </p>
     </div>
   );
 }
