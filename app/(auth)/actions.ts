@@ -57,7 +57,7 @@ export async function signIn(
         return { error: "Something went wrong, please try again." };
     }
   }
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function signOut(): Promise<void> {
