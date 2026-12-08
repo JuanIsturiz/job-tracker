@@ -29,7 +29,9 @@ export const updateSession = async (request: NextRequest) => {
     },
   );
 
-  await supabase.auth.getClaims();
+  const res = await supabase.auth.getClaims();
+  const claims = res.data?.claims;
+  const isLoggedIn = !!claims;
 
-  return response;
+  return { response, isLoggedIn };
 };
