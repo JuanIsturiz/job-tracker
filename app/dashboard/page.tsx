@@ -1,7 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
 import { Suspense } from "react";
 import { SignOutForm } from "@/app/(auth)/_components/sign-out-form";
-import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth/require-user";
 
 export default function Dashboard() {
   return (
@@ -16,14 +15,11 @@ export default function Dashboard() {
 }
 
 const CurrentUser = async () => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-
-  if (!data || error) redirect("/sign-in");
+  const user = await requireUser();
 
   return (
     <div>
-      <h1>Logged in as {data.claims.email}</h1>
+      <h1>Logged in as {user.email ?? "Unknown email"}</h1>
       <SignOutForm />
     </div>
   );
