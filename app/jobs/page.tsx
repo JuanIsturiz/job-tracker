@@ -35,7 +35,7 @@ const ApplicationsTable = async () => {
         <thead>
           <tr>
             {applicationColumns.map((c) => (
-              <th key={c} scope="col">
+              <th key={c} scope="col" className="px-3 py-1 text-left">
                 {c}
               </th>
             ))}
@@ -50,7 +50,7 @@ const ApplicationsTable = async () => {
             </tr>
           ) : (
             applications.map((a) => (
-              <tr key={a.id}>
+              <tr key={a.id} className="*:px-3 *:py-1">
                 <td>{a.company}</td>
                 <td>{a.role}</td>
                 <td>{getSourceLabel(a.source)}</td>
