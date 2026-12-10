@@ -16,7 +16,7 @@
 
 ## Checklist
 
-- [ ] `pnpm lint` and `pnpm tsc --noEmit` pass
+- [ ] `pnpm check` passes
 - [ ] No secrets committed (`.env.local` not in the diff)
 - [ ] Schema changes are migrations in `supabase/migrations/`, with explicit grants and RLS
 - [ ] Progress doc updated if this changes the spec or a decision
