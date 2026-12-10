@@ -1,3 +1,26 @@
+export function isKeyOf<T extends object>(
+  obj: T,
+  key: string,
+): key is Extract<keyof T, string> {
+  return Object.hasOwn(obj, key);
+}
+
+export const sources = [
+  "linkedin",
+  "indeed",
+  "computrabajo",
+  "glassdoor",
+  "getonbrd",
+  "wellfound",
+  "google_jobs",
+  "company_site",
+  "referral",
+  "recruiter_outreach",
+  "other",
+] as const;
+
+export type Source = (typeof sources)[number];
+
 export const sourceLabels = {
   linkedin: "LinkedIn",
   indeed: "Indeed",
@@ -10,13 +33,38 @@ export const sourceLabels = {
   referral: "Referral",
   recruiter_outreach: "Recruiter outreach",
   other: "Other",
-} as const;
+} as const satisfies Record<Source, string>;
+
+export function getSourceLabel(source: string) {
+  if (!isKeyOf(sourceLabels, source)) return source;
+  return sourceLabels[source];
+}
+
+export const workModes = ["remote", "hybrid", "on_site"] as const;
+
+export type WorkMode = (typeof workModes)[number];
 
 export const workModeLabels = {
   remote: "Remote",
   hybrid: "Hybrid",
   on_site: "On-site",
-} as const;
+} as const satisfies Record<WorkMode, string>;
+
+export function getWorkModeLabel(workMode: string) {
+  if (!isKeyOf(workModeLabels, workMode)) return workMode;
+  return workModeLabels[workMode];
+}
+
+export const statuses = [
+  "applied",
+  "replied",
+  "interviewing",
+  "offer",
+  "rejected",
+  "withdrawn",
+] as const;
+
+export type Status = (typeof statuses)[number];
 
 export const statusLabels = {
   applied: "Applied",
@@ -25,30 +73,7 @@ export const statusLabels = {
   offer: "Offer",
   rejected: "Rejected",
   withdrawn: "Withdrawn",
-} as const;
-
-export type Source = keyof typeof sourceLabels;
-
-export type WorkMode = keyof typeof workModeLabels;
-
-export type Status = keyof typeof statusLabels;
-
-export function isKeyOf<T extends object>(
-  obj: T,
-  key: string,
-): key is Extract<keyof T, string> {
-  return Object.hasOwn(obj, key);
-}
-
-export function getSourceLabel(source: string) {
-  if (!isKeyOf(sourceLabels, source)) return source;
-  return sourceLabels[source];
-}
-
-export function getWorkModeLabel(workMode: string) {
-  if (!isKeyOf(workModeLabels, workMode)) return workMode;
-  return workModeLabels[workMode];
-}
+} as const satisfies Record<Status, string>;
 
 export function getStatusLabel(status: string) {
   if (!isKeyOf(statusLabels, status)) return status;
