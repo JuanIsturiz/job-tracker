@@ -1,0 +1,67 @@
+import {
+  getSourceLabel,
+  getStatusLabel,
+  getWorkModeLabel,
+} from "@/lib/applications/options";
+import { listApplications } from "@/lib/data/applications";
+import { formatCalendarDate } from "@/lib/dates";
+import { Suspense } from "react";
+
+const applicationColumns = [
+  "Company",
+  "Role",
+  "Source",
+  "Work mode",
+  "Status",
+  "Applied",
+];
+
+export default function Jobs() {
+  return (
+    <div>
+      <h1>Jobs</h1>
+      <Suspense fallback={<p>Loading...</p>}>
+        <ApplicationsTable />
+      </Suspense>
+    </div>
+  );
+}
+
+const ApplicationsTable = async () => {
+  const applications = await listApplications();
+  return (
+    <div>
+      <table>
+        <thead>
+          <tr>
+            {applicationColumns.map((c) => (
+              <th key={c} scope="col" className="px-3 py-1 text-left">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {!applications.length ? (
+            <tr>
+              <td colSpan={applicationColumns.length}>
+                No applications yet...
+              </td>
+            </tr>
+          ) : (
+            applications.map((a) => (
+              <tr key={a.id} className="*:px-3 *:py-1">
+                <td>{a.company}</td>
+                <td>{a.role}</td>
+                <td>{getSourceLabel(a.source)}</td>
+                <td>{getWorkModeLabel(a.work_mode)}</td>
+                <td>{getStatusLabel(a.status)}</td>
+                <td>{formatCalendarDate(a.applied_at)}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
