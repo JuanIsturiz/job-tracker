@@ -1,0 +1,144 @@
+"use client";
+import { addApplication } from "@/app/jobs/actions";
+import type { ApplicationField } from "@/lib/applications/application-form-schema";
+import {
+  sourceLabels,
+  sources,
+  statuses,
+  statusLabels,
+  workModeLabels,
+  workModes,
+} from "@/lib/applications/options";
+import { useActionState } from "react";
+
+type ApplicationFormProps = {
+  defaultAppliedAt: string;
+};
+
+export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
+  const [state, formAction, isPending] = useActionState(addApplication, null);
+
+  const errorFor = (field: ApplicationField) => state?.fieldErrors[field]?.[0];
+  const errorId = (field: ApplicationField) => `${field}-error`;
+
+  const fieldProps = (field: ApplicationField) => {
+    const hasError = Boolean(errorFor(field));
+    return {
+      id: field,
+      name: field,
+      "aria-invalid": hasError,
+      "aria-describedby": hasError ? errorId(field) : undefined,
+    };
+  };
+
+  return (
+    // React 19 resets selects to their first-render value after an action; remounting applies the submitted values
+    <form action={formAction} key={JSON.stringify(state?.values)}>
+      <div>
+        <label htmlFor="company">Company</label>
+        <input
+          {...fieldProps("company")}
+          type="text"
+          maxLength={100}
+          autoComplete="off"
+          required
+          defaultValue={state?.values.company ?? ""}
+        />
+        <FieldError id={errorId("company")} message={errorFor("company")} />
+      </div>
+      <div>
+        <label htmlFor="role">Role</label>
+        <input
+          {...fieldProps("role")}
+          type="text"
+          maxLength={100}
+          required
+          autoComplete="off"
+          defaultValue={state?.values.role ?? ""}
+        />
+        <FieldError id={errorId("role")} message={errorFor("role")} />
+      </div>
+      <div>
+        <label htmlFor="source">Source</label>
+        <select
+          {...fieldProps("source")}
+          required
+          defaultValue={state?.values.source ?? ""}
+        >
+          <option value="" disabled>
+            Pick a source
+          </option>
+          {sources.map((key) => (
+            <option key={key} value={key}>
+              {sourceLabels[key]}
+            </option>
+          ))}
+        </select>
+        <FieldError id={errorId("source")} message={errorFor("source")} />
+      </div>
+      <div>
+        <label htmlFor="work_mode">Work mode</label>
+        <select
+          {...fieldProps("work_mode")}
+          required
+          defaultValue={state?.values.work_mode ?? ""}
+        >
+          <option value="" disabled>
+            Pick a work mode
+          </option>
+          {workModes.map((key) => (
+            <option key={key} value={key}>
+              {workModeLabels[key]}
+            </option>
+          ))}
+        </select>
+        <FieldError id={errorId("work_mode")} message={errorFor("work_mode")} />
+      </div>
+      <div>
+        <label htmlFor="status">Status</label>
+        <select
+          {...fieldProps("status")}
+          required
+          defaultValue={state?.values.status ?? "applied"}
+        >
+          {statuses.map((key) => (
+            <option key={key} value={key}>
+              {statusLabels[key]}
+            </option>
+          ))}
+        </select>
+        <FieldError id={errorId("status")} message={errorFor("status")} />
+      </div>
+      <div>
+        <label htmlFor="applied_at">Date applied</label>
+        <input
+          {...fieldProps("applied_at")}
+          type="date"
+          required
+          defaultValue={state?.values.applied_at ?? defaultAppliedAt}
+        />
+        <FieldError
+          id={errorId("applied_at")}
+          message={errorFor("applied_at")}
+        />
+      </div>
+      <button disabled={isPending}>
+        {isPending ? "Adding..." : "Add application"}
+      </button>
+    </form>
+  );
+}
+
+type FieldErrorProps = {
+  id: string;
+  message?: string;
+};
+
+const FieldError = ({ id, message }: FieldErrorProps) => {
+  if (!message) return null;
+  return (
+    <p id={id} className="text-red-500">
+      {message}
+    </p>
+  );
+};

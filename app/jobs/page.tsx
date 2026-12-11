@@ -5,6 +5,7 @@ import {
 } from "@/lib/applications/options";
 import { listApplications } from "@/lib/data/applications";
 import { formatCalendarDate } from "@/lib/dates";
+import Link from "next/link";
 import { Suspense } from "react";
 
 const applicationColumns = [
@@ -20,6 +21,7 @@ export default function Jobs() {
   return (
     <div>
       <h1>Jobs</h1>
+      <Link href="/jobs/new">Add application</Link>
       <Suspense fallback={<p>Loading...</p>}>
         <ApplicationsTable />
       </Suspense>
@@ -45,7 +47,8 @@ const ApplicationsTable = async () => {
           {!applications.length ? (
             <tr>
               <td colSpan={applicationColumns.length}>
-                No applications yet...
+                No applications yet.{" "}
+                <Link href="/jobs/new">Add your first one.</Link>
               </td>
             </tr>
           ) : (
