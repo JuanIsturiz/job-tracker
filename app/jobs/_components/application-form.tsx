@@ -59,6 +59,30 @@ export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
         <FieldError id={errorId("role")} message={errorFor("role")} />
       </div>
       <div>
+        <label htmlFor="location">Location</label>
+        <input
+          {...fieldProps("location")}
+          type="text"
+          placeholder="Bogotá, or Remote (LATAM only)"
+          maxLength={100}
+          autoComplete="off"
+          defaultValue={state?.values.location ?? ""}
+        />
+        <FieldError id={errorId("location")} message={errorFor("location")} />
+      </div>
+      <div>
+        <label htmlFor="job_url">Job link</label>
+        <input
+          {...fieldProps("job_url")}
+          type="url"
+          placeholder="https://…"
+          maxLength={2048}
+          autoComplete="off"
+          defaultValue={state?.values.job_url ?? ""}
+        />
+        <FieldError id={errorId("job_url")} message={errorFor("job_url")} />
+      </div>
+      <div className="group">
         <label htmlFor="source">Source</label>
         <select
           {...fieldProps("source")}
@@ -75,6 +99,21 @@ export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
           ))}
         </select>
         <FieldError id={errorId("source")} message={errorFor("source")} />
+        <div className="hidden group-has-[option[value=other]:checked]:block">
+          <label htmlFor="source_detail">Which site?</label>
+          <input
+            {...fieldProps("source_detail")}
+            type="text"
+            placeholder="InfoJobs"
+            maxLength={100}
+            autoComplete="off"
+            defaultValue={state?.values.source_detail ?? ""}
+          />
+          <FieldError
+            id={errorId("source_detail")}
+            message={errorFor("source_detail")}
+          />
+        </div>
       </div>
       <div>
         <label htmlFor="work_mode">Work mode</label>

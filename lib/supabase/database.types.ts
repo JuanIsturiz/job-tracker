@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "applications": {
                   Row: {
-                    "applied_at": string,"company": string,"created_at": string,"id": string,"job_url": string | null,"location": string | null,"role": string,"salary_currency": string | null,"salary_max": number | null,"salary_min": number | null,"salary_source": string | null,"source": string,"status": string,"updated_at": string,"user_id": string,"work_mode": string
+                    "applied_at": string,"company": string,"created_at": string,"id": string,"job_url": string | null,"location": string | null,"role": string,"salary_currency": string | null,"salary_max": number | null,"salary_min": number | null,"salary_source": string | null,"source": string,"source_detail": string | null,"status": string,"updated_at": string,"user_id": string,"work_mode": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "applied_at": string,"company": string,"created_at"?: string,"id"?: string,"job_url"?: string | null,"location"?: string | null,"role": string,"salary_currency"?: string | null,"salary_max"?: number | null,"salary_min"?: number | null,"salary_source"?: string | null,"source": string,"status"?: string,"updated_at"?: string,"user_id"?: string,"work_mode": string
+                    "applied_at": string,"company": string,"created_at"?: string,"id"?: string,"job_url"?: string | null,"location"?: string | null,"role": string,"salary_currency"?: string | null,"salary_max"?: number | null,"salary_min"?: number | null,"salary_source"?: string | null,"source": string,"source_detail"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"work_mode": string
                   }
                   Update: {
-                    "applied_at"?: string,"company"?: string,"created_at"?: string,"id"?: string,"job_url"?: string | null,"location"?: string | null,"role"?: string,"salary_currency"?: string | null,"salary_max"?: number | null,"salary_min"?: number | null,"salary_source"?: string | null,"source"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string,"work_mode"?: string
+                    "applied_at"?: string,"company"?: string,"created_at"?: string,"id"?: string,"job_url"?: string | null,"location"?: string | null,"role"?: string,"salary_currency"?: string | null,"salary_max"?: number | null,"salary_min"?: number | null,"salary_source"?: string | null,"source"?: string,"source_detail"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string,"work_mode"?: string
                   }
                   Relationships: [
                     

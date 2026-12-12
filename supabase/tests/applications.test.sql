@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
+select plan(20);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
 
 -- Setup runs as the postgres superuser, which bypasses RLS
 insert into auth.users (id, email) values
@@ -125,6 +125,51 @@ select lives_ok(
   $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at)
      values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'linkedin', 'hybrid', '2026-12-09') $$,
   'Applications without salary are valid'
+);
+
+-- ===== source_detail =====
+-- Two rules: the column check (trimmed, 1–100 characters) and applications_source_detail
+-- (only allowed when source is 'other'). Still superuser here, so RLS doesn't get in the way.
+
+select lives_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, source_detail)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09', 'InfoJobs') $$,
+  'source other and source_detail works fine'
+);
+
+select lives_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09') $$,
+  'source other and no source_detail is valid'
+);
+
+select throws_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, source_detail)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'linkedin', 'hybrid', '2026-12-09', 'InfoJobs') $$,
+  '23514', null,
+  'source_detail isn''t allowed unless source is other'
+);
+
+select throws_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, source_detail)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09', ' InfoJobs') $$,
+  '23514', null,
+  'Untrimmed source_detail fails'
+);
+
+-- '' = btrim('') is true, so only the length check rejects this
+select throws_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, source_detail)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09', '') $$,
+  '23514', null,
+  'Empty string source_detail fails'
+);
+
+select throws_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, source_detail)
+     values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09', repeat('a', 101)) $$,
+  '23514', null,
+  'source_detail longer than 100 characters fails'
 );
 
 -- ===== updated_at trigger =====
