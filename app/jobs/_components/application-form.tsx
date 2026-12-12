@@ -59,6 +59,30 @@ export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
         <FieldError id={errorId("role")} message={errorFor("role")} />
       </div>
       <div>
+        <label htmlFor="location">Location</label>
+        <input
+          {...fieldProps("location")}
+          type="text"
+          placeholder="Bogotá, or Remote (LATAM only)"
+          maxLength={100}
+          autoComplete="off"
+          defaultValue={state?.values.location ?? ""}
+        />
+        <FieldError id={errorId("location")} message={errorFor("location")} />
+      </div>
+      <div>
+        <label htmlFor="job_url">Job link</label>
+        <input
+          {...fieldProps("job_url")}
+          type="url"
+          placeholder="https://…"
+          maxLength={2048}
+          autoComplete="off"
+          defaultValue={state?.values.job_url ?? ""}
+        />
+        <FieldError id={errorId("job_url")} message={errorFor("job_url")} />
+      </div>
+      <div>
         <label htmlFor="source">Source</label>
         <select
           {...fieldProps("source")}

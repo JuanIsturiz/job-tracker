@@ -16,6 +16,25 @@ export const applicationFormSchema = z.object({
   work_mode: z.enum(workModes, "Pick a work mode"),
   status: z.enum(statuses, "Pick a status"),
   applied_at: z.iso.date("Enter a valid date"),
+  location: z
+    .string()
+    .trim()
+    .max(100, "Use 100 characters or fewer")
+    .transform((value) => value || null),
+  job_url: z
+    .string()
+    .trim()
+    .max(2048, "Use 2048 characters or fewer")
+    .transform((value) => value || null)
+    .pipe(
+      z
+        .url({
+          protocol: /^https?$/,
+          normalize: true,
+          error: "Enter a link starting with http:// or https://",
+        })
+        .nullable(),
+    ),
 });
 
 export type ApplicationFormData = z.infer<typeof applicationFormSchema>;
