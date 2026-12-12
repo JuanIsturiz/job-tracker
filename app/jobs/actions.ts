@@ -36,7 +36,11 @@ export async function addApplication(
       values: getFormValues(formData),
     };
 
-  await createApplication(data);
+  await createApplication({
+    ...data,
+    // The detail input stays in the form when another source is picked; the database only allows it for "other"
+    source_detail: data.source === "other" ? data.source_detail : null,
+  });
 
   revalidatePath("/jobs");
 

@@ -1,6 +1,13 @@
 import * as z from "zod";
 import { sources, statuses, workModes } from "@/lib/applications/options";
 
+// Optional free text: trimmed, empty becomes null (the database allows 1–100 characters or null)
+const optionalShortText = z
+  .string()
+  .trim()
+  .max(100, "Use 100 characters or fewer")
+  .transform((value) => value || null);
+
 export const applicationFormSchema = z.object({
   company: z
     .string("Enter a company")
@@ -16,11 +23,7 @@ export const applicationFormSchema = z.object({
   work_mode: z.enum(workModes, "Pick a work mode"),
   status: z.enum(statuses, "Pick a status"),
   applied_at: z.iso.date("Enter a valid date"),
-  location: z
-    .string()
-    .trim()
-    .max(100, "Use 100 characters or fewer")
-    .transform((value) => value || null),
+  location: optionalShortText,
   job_url: z
     .string()
     .trim()
@@ -35,6 +38,7 @@ export const applicationFormSchema = z.object({
         })
         .nullable(),
     ),
+  source_detail: optionalShortText,
 });
 
 export type ApplicationFormData = z.infer<typeof applicationFormSchema>;
