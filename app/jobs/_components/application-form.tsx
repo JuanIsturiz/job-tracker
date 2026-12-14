@@ -16,9 +16,13 @@ import { useActionState } from "react";
 
 type ApplicationFormProps = {
   defaultAppliedAt: string;
+  companies: string[];
 };
 
-export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
+export function ApplicationForm({
+  defaultAppliedAt,
+  companies,
+}: ApplicationFormProps) {
   const [state, formAction, isPending] = useActionState(addApplication, null);
 
   const errorFor = (field: ApplicationField) => state?.fieldErrors[field]?.[0];
@@ -45,8 +49,14 @@ export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
           maxLength={100}
           autoComplete="off"
           required
+          list="company-suggestions"
           defaultValue={state?.values.company ?? ""}
         />
+        <datalist id="company-suggestions">
+          {companies.map((company) => (
+            <option key={company} value={company} />
+          ))}
+        </datalist>
         <FieldError id={errorId("company")} message={errorFor("company")} />
       </div>
       <div>

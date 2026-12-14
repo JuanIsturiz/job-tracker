@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getTodayInTimeZone } from "@/lib/dates";
 import { ApplicationForm } from "@/app/jobs/_components/application-form";
+import { listCompanies } from "@/lib/data/applications";
 
 export default function NewJob() {
   return (
@@ -21,6 +22,8 @@ export default function NewJob() {
 
 const NewApplicationForm = async () => {
   await requireUser();
+  const companies = await listCompanies();
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
-  return <ApplicationForm defaultAppliedAt={today} />;
+
+  return <ApplicationForm defaultAppliedAt={today} companies={companies} />;
 };
