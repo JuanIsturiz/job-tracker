@@ -2,6 +2,9 @@
 import { addApplication } from "@/app/jobs/actions";
 import type { ApplicationField } from "@/lib/applications/application-form-schema";
 import {
+  currencies,
+  salarySourceLabels,
+  salarySources,
   sourceLabels,
   sources,
   statuses,
@@ -159,6 +162,72 @@ export function ApplicationForm({ defaultAppliedAt }: ApplicationFormProps) {
         <FieldError
           id={errorId("applied_at")}
           message={errorFor("applied_at")}
+        />
+      </div>
+      <div>
+        <label htmlFor="salary_min">Minimum salary</label>
+        <input
+          {...fieldProps("salary_min")}
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          autoComplete="off"
+          defaultValue={state?.values.salary_min ?? ""}
+        />
+        <FieldError
+          id={errorId("salary_min")}
+          message={errorFor("salary_min")}
+        />
+      </div>
+      <div>
+        <label htmlFor="salary_max">Maximum salary</label>
+        <input
+          {...fieldProps("salary_max")}
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          autoComplete="off"
+          defaultValue={state?.values.salary_max ?? ""}
+        />
+        <FieldError
+          id={errorId("salary_max")}
+          message={errorFor("salary_max")}
+        />
+      </div>
+      <div>
+        <label htmlFor="salary_currency">Currency</label>
+        <select
+          {...fieldProps("salary_currency")}
+          defaultValue={state?.values.salary_currency ?? ""}
+        >
+          <option value="">Not specified</option>
+          {currencies.map((currency) => (
+            <option key={currency} value={currency}>
+              {currency}
+            </option>
+          ))}
+        </select>
+        <FieldError
+          id={errorId("salary_currency")}
+          message={errorFor("salary_currency")}
+        />
+      </div>
+      <div>
+        <label htmlFor="salary_source">Salary source</label>
+        <select
+          {...fieldProps("salary_source")}
+          defaultValue={state?.values.salary_source ?? ""}
+        >
+          <option value="">Not specified</option>
+          {salarySources.map((key) => (
+            <option key={key} value={key}>
+              {salarySourceLabels[key]}
+            </option>
+          ))}
+        </select>
+        <FieldError
+          id={errorId("salary_source")}
+          message={errorFor("salary_source")}
         />
       </div>
       <button disabled={isPending}>

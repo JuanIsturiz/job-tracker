@@ -79,3 +79,43 @@ export function getStatusLabel(status: string) {
   if (!isKeyOf(statusLabels, status)) return status;
   return statusLabels[status];
 }
+
+export const currencies = [
+  "USD",
+  "EUR",
+  "GBP",
+  "ARS",
+  "BRL",
+  "CAD",
+  "CLP",
+  "COP",
+  "MXN",
+  "PEN",
+  "UYU",
+  "VES",
+  "AUD",
+  "CNY",
+  "INR",
+  "JPY",
+  "SGD",
+  "AED",
+  "CHF",
+  "PLN",
+  "ZAR",
+] as const;
+
+export type Currency = (typeof currencies)[number];
+
+export const salarySources = ["posting", "interview"] as const;
+
+export type SalarySource = (typeof salarySources)[number];
+
+export const salarySourceLabels = {
+  posting: "Job posting",
+  interview: "Interview",
+} as const satisfies Record<SalarySource, string>;
+
+export function getSalarySourceLabel(salarySource: string) {
+  if (!isKeyOf(salarySourceLabels, salarySource)) return salarySource;
+  return salarySourceLabels[salarySource];
+}

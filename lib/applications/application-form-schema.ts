@@ -1,5 +1,13 @@
 import * as z from "zod";
-import { sources, statuses, workModes } from "@/lib/applications/options";
+import {
+  currencies,
+  salarySources,
+  sources,
+  statuses,
+  workModes,
+} from "@/lib/applications/options";
+
+const MAX_INTEGER = 2_147_483_647; // Postgres integer column limit
 
 // Optional free text: trimmed, empty becomes null (the database allows 1–100 characters or null)
 const optionalShortText = z
@@ -7,6 +15,30 @@ const optionalShortText = z
   .trim()
   .max(100, "Use 100 characters or fewer")
   .transform((value) => value || null);
+
+// Not z.coerce.number(): it turns "" into 0 and accepts "1e3" and "0x10"
+const optionalSalaryAmount = z
+  .string()
+  .trim()
+  .transform((value) => value || null)
+  .pipe(
+    z
+      .string()
+      .regex(/^\d+$/, "Use whole numbers only")
+      .transform(Number)
+      .pipe(z.number().max(MAX_INTEGER, "Enter a smaller amount"))
+      .nullable(),
+  );
+
+function optionalEnum<const T extends readonly [string, ...string[]]>(
+  values: T,
+  message: string,
+) {
+  return z
+    .string(message)
+    .transform((value) => value || null)
+    .pipe(z.enum(values, message).nullable());
+}
 
 export const applicationFormSchema = z.object({
   company: z
@@ -39,6 +71,10 @@ export const applicationFormSchema = z.object({
         .nullable(),
     ),
   source_detail: optionalShortText,
+  salary_min: optionalSalaryAmount,
+  salary_max: optionalSalaryAmount,
+  salary_currency: optionalEnum(currencies, "Pick a currency"),
+  salary_source: optionalEnum(salarySources, "Pick a salary source"),
 });
 
 export type ApplicationFormData = z.infer<typeof applicationFormSchema>;
