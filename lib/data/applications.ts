@@ -10,7 +10,7 @@ export async function listApplications() {
   const { data, error } = await supabase
     .from("applications")
     .select(
-      "id, company, role, source, source_detail, work_mode, status, applied_at",
+      "id, company, role, source, source_detail, work_mode, location, status, applied_at",
     )
     .eq("user_id", user.id)
     .order("applied_at", { ascending: false })
