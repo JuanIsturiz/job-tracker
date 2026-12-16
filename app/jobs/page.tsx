@@ -1,3 +1,4 @@
+import { TruncatedText } from "@/app/jobs/_components/truncated-text";
 import {
   formatSalary,
   formatSource,
@@ -68,16 +69,10 @@ const ApplicationsTable = async () => {
                   </td>
                   <td>{getWorkModeLabel(application.work_mode)}</td>
                   <td>
-                    {application.location ? (
-                      <div
-                        className="max-w-48 truncate"
-                        title={application.location}
-                      >
-                        {application.location}
-                      </div>
-                    ) : (
-                      "—"
-                    )}
+                    <TruncatedText
+                      className="max-w-48"
+                      text={application.location}
+                    />
                   </td>
                   <td className="whitespace-nowrap">
                     {formatSalary(application)}
