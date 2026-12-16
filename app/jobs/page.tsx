@@ -13,6 +13,7 @@ const applicationColumns = [
   "Role",
   "Source",
   "Work mode",
+  "Location",
   "Status",
   "Applied",
 ];
@@ -58,6 +59,15 @@ const ApplicationsTable = async () => {
                 <td>{a.role}</td>
                 <td>{formatSource(a.source, a.source_detail)}</td>
                 <td>{getWorkModeLabel(a.work_mode)}</td>
+                <td>
+                  {a.location ? (
+                    <div className="max-w-48 truncate" title={a.location}>
+                      {a.location}
+                    </div>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td>{getStatusLabel(a.status)}</td>
                 <td>{formatCalendarDate(a.applied_at)}</td>
               </tr>
