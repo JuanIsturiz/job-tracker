@@ -59,7 +59,12 @@ const ApplicationsTable = async () => {
             applications.map((application) => {
               return (
                 <tr key={application.id} className="*:px-3 *:py-1">
-                  <td>{application.company}</td>
+                  <td>
+                    <TruncatedText
+                      className="max-w-36"
+                      text={application.company}
+                    />
+                  </td>
                   <td>{application.role}</td>
                   <td>
                     {formatSource(
