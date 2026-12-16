@@ -6,6 +6,10 @@
 
 <!-- The reason, and any decision worth remembering (trade-offs, alternatives you rejected). -->
 
+## Notes for reviewers
+
+<!-- Optional: gotchas, limitations, follow-ups. Delete this section if there's nothing. -->
+
 ## How I tested
 
 - [ ]
