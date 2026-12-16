@@ -40,6 +40,11 @@ export function getSourceLabel(source: string) {
   return sourceLabels[source];
 }
 
+export function formatSource(source: string, sourceDetail: string | null) {
+  const label = getSourceLabel(source);
+  return sourceDetail ? `${label} (${sourceDetail})` : label;
+}
+
 export const workModes = ["remote", "hybrid", "on_site"] as const;
 
 export type WorkMode = (typeof workModes)[number];
