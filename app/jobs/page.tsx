@@ -1,5 +1,5 @@
 import {
-  getSourceLabel,
+  formatSource,
   getStatusLabel,
   getWorkModeLabel,
 } from "@/lib/applications/options";
@@ -56,7 +56,7 @@ const ApplicationsTable = async () => {
               <tr key={a.id} className="*:px-3 *:py-1">
                 <td>{a.company}</td>
                 <td>{a.role}</td>
-                <td>{getSourceLabel(a.source)}</td>
+                <td>{formatSource(a.source, a.source_detail)}</td>
                 <td>{getWorkModeLabel(a.work_mode)}</td>
                 <td>{getStatusLabel(a.status)}</td>
                 <td>{formatCalendarDate(a.applied_at)}</td>
