@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "db:test": "supabase test db",
+    "db:reset": "supabase db reset && pnpm db:test && pnpm db:types",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint"
   },
