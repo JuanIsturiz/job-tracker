@@ -1,4 +1,5 @@
 import {
+  formatSalary,
   formatSource,
   getStatusLabel,
   getWorkModeLabel,
@@ -14,6 +15,7 @@ const applicationColumns = [
   "Source",
   "Work mode",
   "Location",
+  "Salary",
   "Status",
   "Applied",
 ];
@@ -53,25 +55,38 @@ const ApplicationsTable = async () => {
               </td>
             </tr>
           ) : (
-            applications.map((a) => (
-              <tr key={a.id} className="*:px-3 *:py-1">
-                <td>{a.company}</td>
-                <td>{a.role}</td>
-                <td>{formatSource(a.source, a.source_detail)}</td>
-                <td>{getWorkModeLabel(a.work_mode)}</td>
-                <td>
-                  {a.location ? (
-                    <div className="max-w-48 truncate" title={a.location}>
-                      {a.location}
-                    </div>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td>{getStatusLabel(a.status)}</td>
-                <td>{formatCalendarDate(a.applied_at)}</td>
-              </tr>
-            ))
+            applications.map((application) => {
+              return (
+                <tr key={application.id} className="*:px-3 *:py-1">
+                  <td>{application.company}</td>
+                  <td>{application.role}</td>
+                  <td>
+                    {formatSource(
+                      application.source,
+                      application.source_detail,
+                    )}
+                  </td>
+                  <td>{getWorkModeLabel(application.work_mode)}</td>
+                  <td>
+                    {application.location ? (
+                      <div
+                        className="max-w-48 truncate"
+                        title={application.location}
+                      >
+                        {application.location}
+                      </div>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap">
+                    {formatSalary(application)}
+                  </td>
+                  <td>{getStatusLabel(application.status)}</td>
+                  <td>{formatCalendarDate(application.applied_at)}</td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
