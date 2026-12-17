@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
+select plan(25);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
 
 -- Setup runs as the postgres superuser, which bypasses RLS
 insert into auth.users (id, email) values
@@ -170,6 +170,49 @@ select throws_ok(
      values ('11111111-1111-1111-1111-111111111111', 'Google', 'Accountant', 'other', 'hybrid', '2026-12-09', repeat('a', 101)) $$,
   '23514', null,
   'source_detail longer than 100 characters fails'
+);
+
+-- ===== salary_sort_amount =====
+-- Generated column: coalesce(salary_min, salary_max), computed by Postgres on every insert and update.
+-- Rows with an amount still need a currency and a source, or the salary constraints throw 23514 first.
+insert into public.applications (user_id, company, role, source, work_mode, applied_at, salary_min, salary_max, salary_currency, salary_source) values
+  ('11111111-1111-1111-1111-111111111111', 'Bimbo', 'Accountant', 'linkedin', 'hybrid', '2026-12-09', 3000, 4000, 'USD', 'posting'),
+  ('11111111-1111-1111-1111-111111111111', 'Toddy', 'Accountant', 'linkedin', 'hybrid', '2026-12-09', null, 5000, 'USD', 'posting'),
+  ('11111111-1111-1111-1111-111111111111', 'Savoy', 'Accountant', 'linkedin', 'hybrid', '2026-12-09', null, null, null, null);
+
+select is(
+  (select salary_sort_amount from public.applications where company = 'Bimbo'),
+  3000,
+  'salary_sort_amount is salary_min when both amounts are set'
+);
+
+select is(
+  (select salary_sort_amount from public.applications where company = 'Toddy'),
+  5000,
+  'salary_sort_amount falls back to salary_max when there is no salary_min'
+);
+
+-- is() compares with IS NOT DISTINCT FROM, so null = null passes (a plain = would give null)
+select is(
+  (select salary_sort_amount from public.applications where company = 'Savoy'),
+  null,
+  'salary_sort_amount is null when there is no salary'
+);
+
+update public.applications set salary_min = 4500 where company = 'Toddy';
+
+select is(
+  (select salary_sort_amount from public.applications where company = 'Toddy'),
+  4500,
+  'salary_sort_amount is recomputed on update'
+);
+
+-- 428C9 = generated_always: a generated column only accepts DEFAULT
+select throws_ok(
+  $$ insert into public.applications (user_id, company, role, source, work_mode, applied_at, salary_min, salary_currency, salary_source, salary_sort_amount) values
+  ('11111111-1111-1111-1111-111111111111', 'Bimbo', 'Accountant', 'linkedin', 'hybrid', '2026-12-09', 3000, 'USD', 'posting', 9999) $$,
+  '428C9', null,
+  'salary_sort_amount cannot be written directly'
 );
 
 -- ===== updated_at trigger =====
