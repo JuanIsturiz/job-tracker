@@ -2,8 +2,13 @@ import "server-only";
 import { requireUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
 import type { ApplicationFormData } from "@/lib/applications/application-form-schema";
+import type { ApplicationSort } from "@/lib/applications/sort";
 
-export async function listApplications() {
+type ListApplicationsOptions = {
+  sort: ApplicationSort;
+};
+
+export async function listApplications({ sort }: ListApplicationsOptions) {
   const user = await requireUser();
 
   const supabase = await createClient();
@@ -13,6 +18,7 @@ export async function listApplications() {
       "id, company, role, source, source_detail, work_mode, location, salary_min, salary_max, salary_currency, status, applied_at",
     )
     .eq("user_id", user.id)
+    .order(sort.column, { ascending: sort.direction === "asc" })
     .order("applied_at", { ascending: false })
     .order("created_at", { ascending: false });
 
