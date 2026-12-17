@@ -5,46 +5,92 @@ import {
   getStatusLabel,
   getWorkModeLabel,
 } from "@/lib/applications/options";
+import {
+  type ApplicationSortColumn,
+  getNextApplicationDirection,
+  parseApplicationSort,
+} from "@/lib/applications/sort";
 import { listApplications } from "@/lib/data/applications";
 import { formatCalendarDate } from "@/lib/dates";
 import Link from "next/link";
 import { Suspense } from "react";
 
-const applicationColumns = [
-  "Company",
-  "Role",
-  "Source",
-  "Work mode",
-  "Location",
-  "Salary",
-  "Status",
-  "Applied",
+const applicationColumns: {
+  label: string;
+  sortColumn?: ApplicationSortColumn;
+}[] = [
+  { label: "Company", sortColumn: "company" },
+  { label: "Role", sortColumn: "role" },
+  { label: "Source", sortColumn: "source" },
+  { label: "Work mode", sortColumn: "work_mode" },
+  { label: "Location" }, // not sortable
+  { label: "Salary" },
+  { label: "Status", sortColumn: "status" },
+  { label: "Applied", sortColumn: "applied_at" },
 ];
 
-export default function Jobs() {
+export default function Jobs({ searchParams }: PageProps<"/jobs">) {
   return (
     <div>
       <h1>Jobs</h1>
       <Link href="/jobs/new">Add application</Link>
       <Suspense fallback={<p>Loading...</p>}>
-        <ApplicationsTable />
+        <ApplicationsTable searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-const ApplicationsTable = async () => {
-  const applications = await listApplications();
+const ApplicationsTable = async ({
+  searchParams,
+}: {
+  searchParams: PageProps<"/jobs">["searchParams"];
+}) => {
+  const { sort, dir } = await searchParams;
+  const sorting = parseApplicationSort(sort, dir);
+  const applications = await listApplications({
+    sort: sorting,
+  });
   return (
     <div>
       <table>
         <thead>
           <tr>
-            {applicationColumns.map((c) => (
-              <th key={c} scope="col" className="px-3 py-1 text-left">
-                {c}
-              </th>
-            ))}
+            {applicationColumns.map((c) => {
+              if (c.sortColumn) {
+                const isActive = c.sortColumn === sorting.column;
+                const next = getNextApplicationDirection(c.sortColumn, sorting);
+                return (
+                  <th
+                    key={c.label}
+                    scope="col"
+                    className="px-3 py-1 text-left"
+                    aria-sort={
+                      isActive
+                        ? sorting.direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
+                  >
+                    <Link href={`/jobs?sort=${c.sortColumn}&dir=${next}`}>
+                      {c.label}
+                    </Link>
+                    {isActive && (
+                      <span aria-hidden="true">
+                        {sorting.direction === "asc" ? "▲" : "▼"}
+                      </span>
+                    )}
+                  </th>
+                );
+              }
+
+              return (
+                <th key={c.label} scope="col" className="px-3 py-1 text-left">
+                  {c.label}
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
