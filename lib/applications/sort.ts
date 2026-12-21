@@ -5,8 +5,9 @@ const applicationSortColumns = [
   "role",
   "source",
   "work_mode",
-  "status",
+  "location",
   "salary",
+  "status",
   "applied_at",
 ] as const;
 
@@ -17,8 +18,9 @@ const defaultApplicationDirections = {
   role: "asc",
   source: "asc",
   work_mode: "asc",
-  status: "asc",
+  location: "asc",
   salary: "desc",
+  status: "asc",
   applied_at: "desc",
 } as const satisfies Record<ApplicationSortColumn, SortDirection>;
 

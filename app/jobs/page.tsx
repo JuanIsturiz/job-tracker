@@ -23,7 +23,7 @@ const applicationColumns: {
   { label: "Role", sortColumn: "role" },
   { label: "Source", sortColumn: "source" },
   { label: "Work mode", sortColumn: "work_mode" },
-  { label: "Location" }, // not sortable
+  { label: "Location", sortColumn: "location" },
   { label: "Salary", sortColumn: "salary" },
   { label: "Status", sortColumn: "status" },
   { label: "Applied", sortColumn: "applied_at" },
