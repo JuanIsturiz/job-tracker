@@ -8,6 +8,7 @@ import {
   getApplicationTabStatuses,
   type ApplicationTab,
 } from "@/lib/applications/tabs";
+import type { ApplicationFilters } from "@/lib/applications/filters";
 
 type ApplicationSortClause = {
   column: keyof Tables<"applications">;
@@ -32,9 +33,14 @@ function getApplicationSortClauses(
 type ListApplicationsOptions = {
   sort: ApplicationSort;
   tab: ApplicationTab;
+  filters: ApplicationFilters;
 };
 
-export async function listApplications({ sort, tab }: ListApplicationsOptions) {
+export async function listApplications({
+  sort,
+  tab,
+  filters,
+}: ListApplicationsOptions) {
   const user = await requireUser();
 
   const supabase = await createClient();
@@ -48,6 +54,18 @@ export async function listApplications({ sort, tab }: ListApplicationsOptions) {
 
   const statuses = getApplicationTabStatuses(tab);
   if (statuses) query = query.in("status", statuses);
+
+  if (filters.statuses.length) {
+    query = query.in("status", filters.statuses);
+  }
+
+  if (filters.sources.length) {
+    query = query.in("source", filters.sources);
+  }
+
+  if (filters.workModes.length) {
+    query = query.in("work_mode", filters.workModes);
+  }
 
   for (const clause of getApplicationSortClauses(sort)) {
     query = query.order(clause.column, {

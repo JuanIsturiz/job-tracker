@@ -1,4 +1,5 @@
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
+import { parseApplicationFilters } from "@/lib/applications/filters";
 import { getApplicationsHref } from "@/lib/applications/href";
 import {
   formatSalary,
@@ -68,12 +69,24 @@ const ApplicationsTable = async ({
 }: {
   searchParams: PageProps<"/jobs">["searchParams"];
 }) => {
-  const { sort: sortParam, dir: dirParam, tab: tabParam } = await searchParams;
+  const {
+    sort: sortParam,
+    dir: dirParam,
+    tab: tabParam,
+    status,
+    source,
+    work_mode,
+  } = await searchParams;
   const sorting = parseApplicationSort(sortParam, dirParam);
   const currentTab = parseApplicationTab(tabParam);
+  const filters = parseApplicationFilters(
+    { status, source, work_mode },
+    currentTab,
+  );
   const applications = await listApplications({
     sort: sorting,
     tab: currentTab,
+    filters,
   });
   const emptyState = applicationTabEmptyStates[currentTab];
   return (
