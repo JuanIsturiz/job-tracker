@@ -1,6 +1,10 @@
 import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
-import { parseApplicationFilters } from "@/lib/applications/filters";
+import {
+  emptyApplicationFilters,
+  hasApplicationFilters,
+  parseApplicationFilters,
+} from "@/lib/applications/filters";
 import { getApplicationsHref } from "@/lib/applications/href";
 import {
   formatSalary,
@@ -10,7 +14,9 @@ import {
 } from "@/lib/applications/options";
 import {
   type ApplicationSortColumn,
+  defaultApplicationSort,
   getNextApplicationDirection,
+  isDefaultApplicationSort,
   parseApplicationSort,
 } from "@/lib/applications/sort";
 import {
@@ -84,6 +90,8 @@ const ApplicationsTable = async ({
     { status, source, work_mode },
     currentTab,
   );
+  const isDefaultView =
+    !hasApplicationFilters(filters) && isDefaultApplicationSort(sorting);
   const applications = await listApplications({
     sort: sorting,
     tab: currentTab,
@@ -114,6 +122,17 @@ const ApplicationsTable = async ({
           })}
         </ul>
       </nav>
+      {!isDefaultView && (
+        <Link
+          href={getApplicationsHref({
+            sort: defaultApplicationSort,
+            tab: currentTab,
+            filters: emptyApplicationFilters,
+          })}
+        >
+          Reset
+        </Link>
+      )}
       <ApplicationFiltersForm
         filters={filters}
         sort={sorting}
@@ -169,9 +188,26 @@ const ApplicationsTable = async ({
           {!applications.length ? (
             <tr>
               <td colSpan={applicationColumns.length}>
-                {emptyState.message}{" "}
-                {emptyState.addLinkText !== null && (
-                  <Link href="/jobs/new">{emptyState.addLinkText}</Link>
+                {hasApplicationFilters(filters) ? (
+                  <>
+                    No applications match these filters.{" "}
+                    <Link
+                      href={getApplicationsHref({
+                        sort: sorting,
+                        tab: currentTab,
+                        filters: emptyApplicationFilters,
+                      })}
+                    >
+                      Clear filters
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    {emptyState.message}{" "}
+                    {emptyState.addLinkText !== null && (
+                      <Link href="/jobs/new">{emptyState.addLinkText}</Link>
+                    )}
+                  </>
                 )}
               </td>
             </tr>

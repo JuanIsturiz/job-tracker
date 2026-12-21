@@ -1,6 +1,6 @@
 import type { ApplicationFilters } from "@/lib/applications/filters";
 import {
-  defaultApplicationSort,
+  isDefaultApplicationSort,
   type ApplicationSort,
 } from "@/lib/applications/sort";
 import {
@@ -28,10 +28,7 @@ export function getApplicationsSearchParams({
 
   if (tab !== defaultApplicationTab) params.set("tab", tab);
 
-  const isDefaultSort =
-    sort.column === defaultApplicationSort.column &&
-    sort.direction === defaultApplicationSort.direction;
-  if (!isDefaultSort) {
+  if (!isDefaultApplicationSort(sort)) {
     params.set("sort", sort.column);
     params.set("dir", sort.direction);
   }

@@ -51,3 +51,17 @@ export function parseApplicationFilters(
     workModes: parseAllowedValues(params.work_mode, workModes),
   };
 }
+
+export const emptyApplicationFilters: ApplicationFilters = {
+  statuses: [],
+  sources: [],
+  workModes: [],
+};
+
+export function hasApplicationFilters(filters: ApplicationFilters) {
+  return (
+    filters.statuses.length > 0 ||
+    filters.sources.length > 0 ||
+    filters.workModes.length > 0
+  );
+}

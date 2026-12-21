@@ -65,3 +65,10 @@ export function getNextApplicationDirection(
   if (column !== current.column) return defaultApplicationDirections[column];
   return current.direction === "asc" ? "desc" : "asc";
 }
+
+export function isDefaultApplicationSort(sort: ApplicationSort) {
+  return (
+    sort.column === defaultApplicationSort.column &&
+    sort.direction === defaultApplicationSort.direction
+  );
+}

@@ -1,5 +1,6 @@
 import {
   type ApplicationFilters,
+  emptyApplicationFilters,
   getStatusFilterOptions,
 } from "@/lib/applications/filters";
 import { getApplicationsSearchParams } from "@/lib/applications/href";
@@ -28,7 +29,7 @@ export function ApplicationFiltersForm({
   const hiddenParams = getApplicationsSearchParams({
     sort,
     tab,
-    filters: { statuses: [], sources: [], workModes: [] },
+    filters: emptyApplicationFilters,
   });
   const currentQuery = getApplicationsSearchParams({
     sort,
