@@ -1,4 +1,10 @@
+import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
+import {
+  emptyApplicationFilters,
+  hasApplicationFilters,
+  parseApplicationFilters,
+} from "@/lib/applications/filters";
 import { getApplicationsHref } from "@/lib/applications/href";
 import {
   formatSalary,
@@ -8,7 +14,9 @@ import {
 } from "@/lib/applications/options";
 import {
   type ApplicationSortColumn,
+  defaultApplicationSort,
   getNextApplicationDirection,
+  isDefaultApplicationSort,
   parseApplicationSort,
 } from "@/lib/applications/sort";
 import {
@@ -68,12 +76,26 @@ const ApplicationsTable = async ({
 }: {
   searchParams: PageProps<"/jobs">["searchParams"];
 }) => {
-  const { sort: sortParam, dir: dirParam, tab: tabParam } = await searchParams;
+  const {
+    sort: sortParam,
+    dir: dirParam,
+    tab: tabParam,
+    status,
+    source,
+    work_mode,
+  } = await searchParams;
   const sorting = parseApplicationSort(sortParam, dirParam);
   const currentTab = parseApplicationTab(tabParam);
+  const filters = parseApplicationFilters(
+    { status, source, work_mode },
+    currentTab,
+  );
+  const isDefaultView =
+    !hasApplicationFilters(filters) && isDefaultApplicationSort(sorting);
   const applications = await listApplications({
     sort: sorting,
     tab: currentTab,
+    filters,
   });
   const emptyState = applicationTabEmptyStates[currentTab];
   return (
@@ -85,7 +107,11 @@ const ApplicationsTable = async ({
             return (
               <li key={tab}>
                 <Link
-                  href={getApplicationsHref({ sort: sorting, tab })}
+                  href={getApplicationsHref({
+                    sort: sorting,
+                    tab,
+                    filters: { ...filters, statuses: [] },
+                  })}
                   aria-current={isCurrent ? "page" : undefined}
                   className={isCurrent ? "font-bold" : undefined}
                 >
@@ -96,6 +122,22 @@ const ApplicationsTable = async ({
           })}
         </ul>
       </nav>
+      {!isDefaultView && (
+        <Link
+          href={getApplicationsHref({
+            sort: defaultApplicationSort,
+            tab: currentTab,
+            filters: emptyApplicationFilters,
+          })}
+        >
+          Reset
+        </Link>
+      )}
+      <ApplicationFiltersForm
+        filters={filters}
+        sort={sorting}
+        tab={currentTab}
+      />
       <table>
         <thead>
           <tr>
@@ -120,6 +162,7 @@ const ApplicationsTable = async ({
                       href={getApplicationsHref({
                         sort: { column: c.sortColumn, direction: next },
                         tab: currentTab,
+                        filters,
                       })}
                     >
                       {c.label}
@@ -145,9 +188,26 @@ const ApplicationsTable = async ({
           {!applications.length ? (
             <tr>
               <td colSpan={applicationColumns.length}>
-                {emptyState.message}{" "}
-                {emptyState.addLinkText !== null && (
-                  <Link href="/jobs/new">{emptyState.addLinkText}</Link>
+                {hasApplicationFilters(filters) ? (
+                  <>
+                    No applications match these filters.{" "}
+                    <Link
+                      href={getApplicationsHref({
+                        sort: sorting,
+                        tab: currentTab,
+                        filters: emptyApplicationFilters,
+                      })}
+                    >
+                      Clear filters
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    {emptyState.message}{" "}
+                    {emptyState.addLinkText !== null && (
+                      <Link href="/jobs/new">{emptyState.addLinkText}</Link>
+                    )}
+                  </>
                 )}
               </td>
             </tr>
