@@ -24,7 +24,7 @@ const applicationColumns: {
   { label: "Source", sortColumn: "source" },
   { label: "Work mode", sortColumn: "work_mode" },
   { label: "Location" }, // not sortable
-  { label: "Salary" },
+  { label: "Salary", sortColumn: "salary" },
   { label: "Status", sortColumn: "status" },
   { label: "Applied", sortColumn: "applied_at" },
 ];
