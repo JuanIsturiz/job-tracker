@@ -1,4 +1,5 @@
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
+import { getApplicationsHref } from "@/lib/applications/href";
 import {
   formatSalary,
   formatSource,
@@ -10,6 +11,12 @@ import {
   getNextApplicationDirection,
   parseApplicationSort,
 } from "@/lib/applications/sort";
+import {
+  type ApplicationTab,
+  applicationTabLabels,
+  applicationTabs,
+  parseApplicationTab,
+} from "@/lib/applications/tabs";
 import { listApplications } from "@/lib/data/applications";
 import { formatCalendarDate } from "@/lib/dates";
 import Link from "next/link";
@@ -29,6 +36,21 @@ const applicationColumns: {
   { label: "Applied", sortColumn: "applied_at" },
 ];
 
+const applicationTabEmptyStates = {
+  active: {
+    message: "No active applications.",
+    addLinkText: "Add one.",
+  },
+  closed: { message: "No closed applications yet.", addLinkText: null },
+  all: {
+    message: "No applications yet.",
+    addLinkText: "Add your first one.",
+  },
+} as const satisfies Record<
+  ApplicationTab,
+  { message: string; addLinkText: string | null }
+>;
+
 export default function Jobs({ searchParams }: PageProps<"/jobs">) {
   return (
     <div>
@@ -46,13 +68,34 @@ const ApplicationsTable = async ({
 }: {
   searchParams: PageProps<"/jobs">["searchParams"];
 }) => {
-  const { sort, dir } = await searchParams;
-  const sorting = parseApplicationSort(sort, dir);
+  const { sort: sortParam, dir: dirParam, tab: tabParam } = await searchParams;
+  const sorting = parseApplicationSort(sortParam, dirParam);
+  const currentTab = parseApplicationTab(tabParam);
   const applications = await listApplications({
     sort: sorting,
+    tab: currentTab,
   });
+  const emptyState = applicationTabEmptyStates[currentTab];
   return (
     <div>
+      <nav aria-label="Application tabs">
+        <ul className="flex gap-3">
+          {applicationTabs.map((tab) => {
+            const isCurrent = tab === currentTab;
+            return (
+              <li key={tab}>
+                <Link
+                  href={getApplicationsHref({ sort: sorting, tab })}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={isCurrent ? "font-bold" : undefined}
+                >
+                  {applicationTabLabels[tab]}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
       <table>
         <thead>
           <tr>
@@ -73,7 +116,12 @@ const ApplicationsTable = async ({
                         : undefined
                     }
                   >
-                    <Link href={`/jobs?sort=${c.sortColumn}&dir=${next}`}>
+                    <Link
+                      href={getApplicationsHref({
+                        sort: { column: c.sortColumn, direction: next },
+                        tab: currentTab,
+                      })}
+                    >
                       {c.label}
                     </Link>
                     {isActive && (
@@ -97,8 +145,10 @@ const ApplicationsTable = async ({
           {!applications.length ? (
             <tr>
               <td colSpan={applicationColumns.length}>
-                No applications yet.{" "}
-                <Link href="/jobs/new">Add your first one.</Link>
+                {emptyState.message}{" "}
+                {emptyState.addLinkText !== null && (
+                  <Link href="/jobs/new">{emptyState.addLinkText}</Link>
+                )}
               </td>
             </tr>
           ) : (

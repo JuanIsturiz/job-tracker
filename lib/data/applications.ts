@@ -4,6 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import type { ApplicationFormData } from "@/lib/applications/application-form-schema";
 import type { ApplicationSort } from "@/lib/applications/sort";
 import type { Tables } from "@/lib/supabase/database.types";
+import {
+  getApplicationTabStatuses,
+  type ApplicationTab,
+} from "@/lib/applications/tabs";
 
 type ApplicationSortClause = {
   column: keyof Tables<"applications">;
@@ -27,9 +31,10 @@ function getApplicationSortClauses(
 
 type ListApplicationsOptions = {
   sort: ApplicationSort;
+  tab: ApplicationTab;
 };
 
-export async function listApplications({ sort }: ListApplicationsOptions) {
+export async function listApplications({ sort, tab }: ListApplicationsOptions) {
   const user = await requireUser();
 
   const supabase = await createClient();
@@ -40,6 +45,9 @@ export async function listApplications({ sort }: ListApplicationsOptions) {
       "id, company, role, source, source_detail, work_mode, location, salary_min, salary_max, salary_currency, status, applied_at",
     )
     .eq("user_id", user.id);
+
+  const statuses = getApplicationTabStatuses(tab);
+  if (statuses) query = query.in("status", statuses);
 
   for (const clause of getApplicationSortClauses(sort)) {
     query = query.order(clause.column, {
