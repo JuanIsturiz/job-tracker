@@ -37,15 +37,16 @@ function parseAllowedValues<T extends string>(
   return allowed.filter((option) => values.includes(option));
 }
 
+export function getStatusFilterOptions(tab: ApplicationTab) {
+  return getApplicationTabStatuses(tab) ?? statuses;
+}
+
 export function parseApplicationFilters(
   params: ApplicationFilterParams,
   tab: ApplicationTab,
 ): ApplicationFilters {
   return {
-    statuses: parseAllowedValues(
-      params.status,
-      getApplicationTabStatuses(tab) ?? statuses,
-    ),
+    statuses: parseAllowedValues(params.status, getStatusFilterOptions(tab)),
     sources: parseAllowedValues(params.source, sources),
     workModes: parseAllowedValues(params.work_mode, workModes),
   };

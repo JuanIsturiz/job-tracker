@@ -1,3 +1,4 @@
+import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
 import { parseApplicationFilters } from "@/lib/applications/filters";
 import { getApplicationsHref } from "@/lib/applications/href";
@@ -113,6 +114,11 @@ const ApplicationsTable = async ({
           })}
         </ul>
       </nav>
+      <ApplicationFiltersForm
+        filters={filters}
+        sort={sorting}
+        tab={currentTab}
+      />
       <table>
         <thead>
           <tr>
