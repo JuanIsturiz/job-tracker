@@ -3,6 +3,27 @@ import { requireUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
 import type { ApplicationFormData } from "@/lib/applications/application-form-schema";
 import type { ApplicationSort } from "@/lib/applications/sort";
+import type { Tables } from "@/lib/supabase/database.types";
+
+type ApplicationSortClause = {
+  column: keyof Tables<"applications">;
+  ascending: boolean;
+};
+
+function getApplicationSortClauses(
+  sort: ApplicationSort,
+): ApplicationSortClause[] {
+  const ascending = sort.direction === "asc";
+  switch (sort.column) {
+    case "salary":
+      return [
+        { column: "salary_currency", ascending: true },
+        { column: "salary_sort_amount", ascending },
+      ];
+    default:
+      return [{ column: sort.column, ascending }];
+  }
+}
 
 type ListApplicationsOptions = {
   sort: ApplicationSort;
@@ -12,16 +33,26 @@ export async function listApplications({ sort }: ListApplicationsOptions) {
   const user = await requireUser();
 
   const supabase = await createClient();
-  const { data, error } = await supabase
+
+  let query = supabase
     .from("applications")
     .select(
       "id, company, role, source, source_detail, work_mode, location, salary_min, salary_max, salary_currency, status, applied_at",
     )
-    .eq("user_id", user.id)
-    .order(sort.column, { ascending: sort.direction === "asc" })
+    .eq("user_id", user.id);
+
+  for (const clause of getApplicationSortClauses(sort)) {
+    query = query.order(clause.column, {
+      ascending: clause.ascending,
+      nullsFirst: false,
+    });
+  }
+
+  query = query
     .order("applied_at", { ascending: false })
     .order("created_at", { ascending: false });
 
+  const { data, error } = await query;
   if (error) throw new Error("Failed to list applications", { cause: error });
   return data;
 }
