@@ -1,0 +1,52 @@
+import {
+  type Source,
+  type Status,
+  type WorkMode,
+  sources,
+  statuses,
+  workModes,
+} from "@/lib/applications/options";
+import type { SearchParamValue } from "@/lib/applications/sort";
+import {
+  type ApplicationTab,
+  getApplicationTabStatuses,
+} from "@/lib/applications/tabs";
+
+export type ApplicationFilters = {
+  statuses: Status[];
+  sources: Source[];
+  workModes: WorkMode[];
+};
+
+type ApplicationFilterParams = {
+  status: SearchParamValue;
+  source: SearchParamValue;
+  work_mode: SearchParamValue;
+};
+
+function toArray(value: SearchParamValue): string[] {
+  if (value === undefined) return [];
+  return typeof value === "string" ? [value] : value;
+}
+
+function parseAllowedValues<T extends string>(
+  value: SearchParamValue,
+  allowed: readonly T[],
+): T[] {
+  const values = toArray(value);
+  return allowed.filter((option) => values.includes(option));
+}
+
+export function parseApplicationFilters(
+  params: ApplicationFilterParams,
+  tab: ApplicationTab,
+): ApplicationFilters {
+  return {
+    statuses: parseAllowedValues(
+      params.status,
+      getApplicationTabStatuses(tab) ?? statuses,
+    ),
+    sources: parseAllowedValues(params.source, sources),
+    workModes: parseAllowedValues(params.work_mode, workModes),
+  };
+}
