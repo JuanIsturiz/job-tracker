@@ -1,3 +1,4 @@
+import type { ApplicationFilters } from "@/lib/applications/filters";
 import {
   defaultApplicationSort,
   type ApplicationSort,
@@ -10,9 +11,19 @@ import {
 type ApplicationsHrefOptions = {
   sort: ApplicationSort;
   tab: ApplicationTab;
+  filters: ApplicationFilters;
 };
 
-export function getApplicationsHref({ sort, tab }: ApplicationsHrefOptions) {
+export function getApplicationsHref(options: ApplicationsHrefOptions) {
+  const query = getApplicationsSearchParams(options).toString();
+  return query ? `/jobs?${query}` : "/jobs";
+}
+
+export function getApplicationsSearchParams({
+  sort,
+  tab,
+  filters,
+}: ApplicationsHrefOptions) {
   const params = new URLSearchParams();
 
   if (tab !== defaultApplicationTab) params.set("tab", tab);
@@ -25,6 +36,14 @@ export function getApplicationsHref({ sort, tab }: ApplicationsHrefOptions) {
     params.set("dir", sort.direction);
   }
 
-  const query = params.toString();
-  return query ? `/jobs?${query}` : "/jobs";
+  for (const status of filters.statuses) {
+    params.append("status", status);
+  }
+  for (const source of filters.sources) {
+    params.append("source", source);
+  }
+  for (const workMode of filters.workModes) {
+    params.append("work_mode", workMode);
+  }
+  return params;
 }

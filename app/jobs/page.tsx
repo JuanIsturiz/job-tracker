@@ -98,7 +98,11 @@ const ApplicationsTable = async ({
             return (
               <li key={tab}>
                 <Link
-                  href={getApplicationsHref({ sort: sorting, tab })}
+                  href={getApplicationsHref({
+                    sort: sorting,
+                    tab,
+                    filters: { ...filters, statuses: [] },
+                  })}
                   aria-current={isCurrent ? "page" : undefined}
                   className={isCurrent ? "font-bold" : undefined}
                 >
@@ -133,6 +137,7 @@ const ApplicationsTable = async ({
                       href={getApplicationsHref({
                         sort: { column: c.sortColumn, direction: next },
                         tab: currentTab,
+                        filters,
                       })}
                     >
                       {c.label}
