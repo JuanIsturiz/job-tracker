@@ -30,11 +30,16 @@ function isApplicationSortColumn(
   return (applicationSortColumns as readonly string[]).includes(value);
 }
 
-type SearchParamValue = string | string[] | undefined;
+export type SearchParamValue = string | string[] | undefined;
 
 export type ApplicationSort = {
   column: ApplicationSortColumn;
   direction: SortDirection;
+};
+
+export const defaultApplicationSort: ApplicationSort = {
+  column: "applied_at",
+  direction: defaultApplicationDirections.applied_at,
 };
 
 export function parseApplicationSort(
@@ -44,7 +49,7 @@ export function parseApplicationSort(
   const column =
     typeof sort === "string" && isApplicationSortColumn(sort)
       ? sort
-      : "applied_at";
+      : defaultApplicationSort.column;
 
   const direction =
     dir === "asc" || dir === "desc"
