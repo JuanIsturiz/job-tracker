@@ -9,7 +9,7 @@ import {
   type ApplicationTab,
 } from "@/lib/applications/tabs";
 import type { ApplicationFilters } from "@/lib/applications/filters";
-import { getKeywords } from "@/lib/applications/search";
+import { getKeywords, removeAccents } from "@/lib/applications/search";
 import { getContainsPattern } from "@/lib/supabase/ilike";
 
 type ApplicationSortClause = {
@@ -70,10 +70,8 @@ export async function listApplications({
   }
 
   for (const keyword of getKeywords(filters.search)) {
-    const pattern = getContainsPattern(keyword);
-    query = query.or(
-      `company.ilike.${pattern},role.ilike.${pattern},location.ilike.${pattern}`,
-    );
+    const pattern = getContainsPattern(removeAccents(keyword));
+    query = query.ilike("search_text", pattern);
   }
 
   for (const clause of getApplicationSortClauses(sort)) {

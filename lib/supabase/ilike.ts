@@ -1,7 +1,5 @@
-// For use inside .or(), where PostgREST parses the string itself.
+// For .ilike(), not .or(): inside .or() the value would also need PostgREST quoting.
 export function getContainsPattern(text: string): string {
   const escapedForLike = text.replace(/[\\%_]/g, "\\$&");
-  const pattern = `%${escapedForLike}%`;
-  const escapedForQuotes = pattern.replace(/[\\"]/g, "\\$&");
-  return `"${escapedForQuotes}"`;
+  return `%${escapedForLike}%`;
 }
