@@ -9,6 +9,8 @@ import {
   type ApplicationTab,
 } from "@/lib/applications/tabs";
 import type { ApplicationFilters } from "@/lib/applications/filters";
+import { getKeywords } from "@/lib/applications/search";
+import { getContainsPattern } from "@/lib/supabase/ilike";
 
 type ApplicationSortClause = {
   column: keyof Tables<"applications">;
@@ -65,6 +67,13 @@ export async function listApplications({
 
   if (filters.workModes.length) {
     query = query.in("work_mode", filters.workModes);
+  }
+
+  for (const keyword of getKeywords(filters.search)) {
+    const pattern = getContainsPattern(keyword);
+    query = query.or(
+      `company.ilike.${pattern},role.ilike.${pattern},location.ilike.${pattern}`,
+    );
   }
 
   for (const clause of getApplicationSortClauses(sort)) {

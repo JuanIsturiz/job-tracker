@@ -11,6 +11,7 @@ import {
   workModeLabels,
   workModes,
 } from "@/lib/applications/options";
+import { MAX_SEARCH_LENGTH } from "@/lib/applications/search";
 import type { ApplicationSort } from "@/lib/applications/sort";
 import type { ApplicationTab } from "@/lib/applications/tabs";
 import Form from "next/form";
@@ -42,7 +43,16 @@ export function ApplicationFiltersForm({
       {Array.from(hiddenParams, ([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-
+      <label>
+        Search company, role or location{" "}
+        <input
+          type="search"
+          name="q"
+          defaultValue={filters.search}
+          maxLength={MAX_SEARCH_LENGTH}
+          autoComplete="off"
+        />
+      </label>
       <fieldset>
         <legend>Status</legend>
         {getStatusFilterOptions(tab).map((status) => (
