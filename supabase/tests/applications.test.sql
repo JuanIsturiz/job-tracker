@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
+select plan(28);  -- number of assertions; a crash halfway shows up as a mismatch, not a silent pass
 
 -- Setup runs as the postgres superuser, which bypasses RLS
 insert into auth.users (id, email) values
@@ -227,6 +227,33 @@ select is(
   (select updated_at from public.applications where company = 'Arturos'),
   now(),
   'updated_at is set on update'
+);
+
+-- ===== search_text =====
+insert into public.applications (user_id, company, role, location, source, work_mode, applied_at) values
+  ('11111111-1111-1111-1111-111111111111', 'Łódz', 'Diseñador', 'Bogotá', 'linkedin', 'hybrid', '2026-12-22');
+
+select is(
+  (select search_text from public.applications where company = 'Łódz'),
+  E'Łodz\nDisenador\nBogota',
+  'search_text joins company, role and location without accents'
+);
+
+insert into public.applications (user_id, company, role, source, work_mode, applied_at) values
+  ('11111111-1111-1111-1111-111111111111', 'Ładz', 'Diseñador', 'linkedin', 'hybrid', '2026-12-22');
+
+select is(
+  (select search_text from public.applications where company = 'Ładz'),
+  E'Ładz\nDisenador\n',
+  'search_text joins company and role without accents without location filled'
+);
+
+update public.applications set location = 'Moscú' where company = 'Łódz';
+
+select is(
+  (select search_text from public.applications where company = 'Łódz'),
+  E'Łodz\nDisenador\nMoscu',
+  'search_text joins company, role and location without accents after updating'
 );
 
 select * from finish();
