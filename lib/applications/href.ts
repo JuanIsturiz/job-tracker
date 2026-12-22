@@ -42,5 +42,7 @@ export function getApplicationsSearchParams({
   for (const workMode of filters.workModes) {
     params.append("work_mode", workMode);
   }
+  if (filters.search !== "") params.set("q", filters.search);
+
   return params;
 }

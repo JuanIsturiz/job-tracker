@@ -6,6 +6,7 @@ import {
   statuses,
   workModes,
 } from "@/lib/applications/options";
+import { parseSearch } from "@/lib/applications/search";
 import type { SearchParamValue } from "@/lib/applications/sort";
 import {
   type ApplicationTab,
@@ -16,12 +17,14 @@ export type ApplicationFilters = {
   statuses: Status[];
   sources: Source[];
   workModes: WorkMode[];
+  search: string;
 };
 
 type ApplicationFilterParams = {
   status: SearchParamValue;
   source: SearchParamValue;
   work_mode: SearchParamValue;
+  q: SearchParamValue;
 };
 
 function toArray(value: SearchParamValue): string[] {
@@ -49,6 +52,7 @@ export function parseApplicationFilters(
     statuses: parseAllowedValues(params.status, getStatusFilterOptions(tab)),
     sources: parseAllowedValues(params.source, sources),
     workModes: parseAllowedValues(params.work_mode, workModes),
+    search: parseSearch(params.q),
   };
 }
 
@@ -56,12 +60,14 @@ export const emptyApplicationFilters: ApplicationFilters = {
   statuses: [],
   sources: [],
   workModes: [],
+  search: "",
 };
 
 export function hasApplicationFilters(filters: ApplicationFilters) {
   return (
     filters.statuses.length > 0 ||
     filters.sources.length > 0 ||
-    filters.workModes.length > 0
+    filters.workModes.length > 0 ||
+    filters.search !== ""
   );
 }

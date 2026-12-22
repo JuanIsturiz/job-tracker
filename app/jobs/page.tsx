@@ -83,11 +83,12 @@ const ApplicationsTable = async ({
     status,
     source,
     work_mode,
+    q,
   } = await searchParams;
   const sorting = parseApplicationSort(sortParam, dirParam);
   const currentTab = parseApplicationTab(tabParam);
   const filters = parseApplicationFilters(
-    { status, source, work_mode },
+    { status, source, work_mode, q },
     currentTab,
   );
   const isDefaultView =
