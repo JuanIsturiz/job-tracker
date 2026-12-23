@@ -5,6 +5,7 @@ import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getTodayInTimeZone } from "@/lib/dates";
 import { ApplicationForm } from "@/app/jobs/_components/application-form";
 import { listCompanies } from "@/lib/data/applications";
+import { addApplication } from "@/app/jobs/actions";
 
 export default function NewJob() {
   return (
@@ -25,5 +26,12 @@ const NewApplicationForm = async () => {
   const companies = await listCompanies();
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
 
-  return <ApplicationForm defaultAppliedAt={today} companies={companies} />;
+  return (
+    <ApplicationForm
+      action={addApplication}
+      defaultValues={{ applied_at: today, status: "applied" }}
+      submitLabel="Add application"
+      companies={companies}
+    />
+  );
 };

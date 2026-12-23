@@ -2,6 +2,7 @@
 import {
   type ApplicationField,
   applicationFormSchema,
+  type ApplicationFormValues,
 } from "@/lib/applications/application-form-schema";
 import { createApplication } from "@/lib/data/applications";
 import { revalidatePath } from "next/cache";
@@ -10,11 +11,11 @@ import * as z from "zod";
 
 export type ApplicationFormState = {
   fieldErrors: Partial<Record<ApplicationField, string[]>>;
-  values: Partial<Record<ApplicationField, string>>;
+  values: ApplicationFormValues;
 } | null;
 
 function getFormValues(formData: FormData) {
-  const values: Partial<Record<ApplicationField, string>> = {};
+  const values: ApplicationFormValues = {};
   for (const key of applicationFormSchema.keyof().options) {
     const value = formData.get(key);
     if (typeof value === "string") values[key] = value;

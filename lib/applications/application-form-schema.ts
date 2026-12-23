@@ -117,3 +117,4 @@ export const applicationFormSchema = z
 
 export type ApplicationFormData = z.infer<typeof applicationFormSchema>;
 export type ApplicationField = keyof ApplicationFormData;
+export type ApplicationFormValues = Partial<Record<ApplicationField, string>>;
