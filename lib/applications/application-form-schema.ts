@@ -117,3 +117,25 @@ export const applicationFormSchema = z
 
 export type ApplicationFormData = z.infer<typeof applicationFormSchema>;
 export type ApplicationField = keyof ApplicationFormData;
+export type ApplicationFormValues = Partial<Record<ApplicationField, string>>;
+
+export function getApplicationFormValues(
+  application: Record<ApplicationField, string | number | null>,
+): ApplicationFormValues {
+  const values: ApplicationFormValues = {};
+  for (const key of applicationFormSchema.keyof().options) {
+    values[key] = String(application[key] ?? "");
+  }
+  return values;
+}
+
+// The detail input stays in the form when another source is picked; the database only allows it for "other"
+export function dropUnusedSourceDetail(
+  application: ApplicationFormData,
+): ApplicationFormData {
+  return {
+    ...application,
+    source_detail:
+      application.source === "other" ? application.source_detail : null,
+  };
+}

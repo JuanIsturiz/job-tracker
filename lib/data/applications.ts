@@ -11,6 +11,7 @@ import {
 import type { ApplicationFilters } from "@/lib/applications/filters";
 import { getKeywords, removeAccents } from "@/lib/applications/search";
 import { getContainsPattern } from "@/lib/supabase/ilike";
+import * as z from "zod";
 
 type ApplicationSortClause = {
   column: keyof Tables<"applications">;
@@ -90,6 +91,27 @@ export async function listApplications({
   return data;
 }
 
+export async function getApplication(id: string) {
+  const user = await requireUser();
+
+  // Postgres throws 22P02 on a malformed uuid; treat it as "not found"
+  if (!z.uuid().safeParse(id).success) return null;
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("applications")
+    .select(
+      "company, role, source, work_mode, status, applied_at, location, job_url, source_detail, salary_min, salary_max, salary_currency, salary_source",
+    )
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw new Error("Failed to get application", { cause: error });
+  return data;
+}
+
 export async function createApplication(application: ApplicationFormData) {
   await requireUser();
   const supabase = await createClient();
@@ -97,6 +119,25 @@ export async function createApplication(application: ApplicationFormData) {
   const { error } = await supabase.from("applications").insert(application);
 
   if (error) throw new Error("Failed to create application", { cause: error });
+}
+
+export async function updateApplication(
+  id: string,
+  application: ApplicationFormData,
+) {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("applications")
+    .update(application)
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw new Error("Failed to update application", { cause: error });
+  return data !== null;
 }
 
 const companyCollator = new Intl.Collator("en-US");

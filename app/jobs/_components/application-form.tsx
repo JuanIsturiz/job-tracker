@@ -1,6 +1,9 @@
 "use client";
-import { addApplication } from "@/app/jobs/actions";
-import type { ApplicationField } from "@/lib/applications/application-form-schema";
+import type { ApplicationFormState } from "@/app/jobs/actions";
+import type {
+  ApplicationField,
+  ApplicationFormValues,
+} from "@/lib/applications/application-form-schema";
 import {
   currencies,
   salarySourceLabels,
@@ -15,15 +18,23 @@ import {
 import { useActionState } from "react";
 
 type ApplicationFormProps = {
-  defaultAppliedAt: string;
+  action: (
+    prevState: ApplicationFormState,
+    formData: FormData,
+  ) => Promise<ApplicationFormState>;
+  defaultValues: ApplicationFormValues;
+  submitLabel: string;
   companies: string[];
 };
 
 export function ApplicationForm({
-  defaultAppliedAt,
+  action,
+  defaultValues,
+  submitLabel,
   companies,
 }: ApplicationFormProps) {
-  const [state, formAction, isPending] = useActionState(addApplication, null);
+  const [state, formAction, isPending] = useActionState(action, null);
+  const values = state?.values ?? defaultValues;
 
   const errorFor = (field: ApplicationField) => state?.fieldErrors[field]?.[0];
   const errorId = (field: ApplicationField) => `${field}-error`;
@@ -40,7 +51,7 @@ export function ApplicationForm({
 
   return (
     // React 19 resets selects to their first-render value after an action; remounting applies the submitted values
-    <form action={formAction} key={JSON.stringify(state?.values)}>
+    <form action={formAction} key={JSON.stringify(values)}>
       <div>
         <label htmlFor="company">Company</label>
         <input
@@ -50,7 +61,7 @@ export function ApplicationForm({
           autoComplete="off"
           required
           list="company-suggestions"
-          defaultValue={state?.values.company ?? ""}
+          defaultValue={values.company ?? ""}
         />
         <datalist id="company-suggestions">
           {companies.map((company) => (
@@ -67,7 +78,7 @@ export function ApplicationForm({
           maxLength={100}
           required
           autoComplete="off"
-          defaultValue={state?.values.role ?? ""}
+          defaultValue={values.role ?? ""}
         />
         <FieldError id={errorId("role")} message={errorFor("role")} />
       </div>
@@ -79,7 +90,7 @@ export function ApplicationForm({
           placeholder="Bogotá, or Remote (LATAM only)"
           maxLength={100}
           autoComplete="off"
-          defaultValue={state?.values.location ?? ""}
+          defaultValue={values.location ?? ""}
         />
         <FieldError id={errorId("location")} message={errorFor("location")} />
       </div>
@@ -91,7 +102,7 @@ export function ApplicationForm({
           placeholder="https://…"
           maxLength={2048}
           autoComplete="off"
-          defaultValue={state?.values.job_url ?? ""}
+          defaultValue={values.job_url ?? ""}
         />
         <FieldError id={errorId("job_url")} message={errorFor("job_url")} />
       </div>
@@ -100,7 +111,7 @@ export function ApplicationForm({
         <select
           {...fieldProps("source")}
           required
-          defaultValue={state?.values.source ?? ""}
+          defaultValue={values.source ?? ""}
         >
           <option value="" disabled>
             Pick a source
@@ -120,20 +131,25 @@ export function ApplicationForm({
             placeholder="InfoJobs"
             maxLength={100}
             autoComplete="off"
-            defaultValue={state?.values.source_detail ?? ""}
+            defaultValue={values.source_detail ?? ""}
           />
           <FieldError
             id={errorId("source_detail")}
             message={errorFor("source_detail")}
           />
         </div>
+        {defaultValues.source_detail && (
+          <p className="group-has-[option[value=other]:checked]:hidden">
+            “{defaultValues.source_detail}” will be removed when you save.
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor="work_mode">Work mode</label>
         <select
           {...fieldProps("work_mode")}
           required
-          defaultValue={state?.values.work_mode ?? ""}
+          defaultValue={values.work_mode ?? ""}
         >
           <option value="" disabled>
             Pick a work mode
@@ -151,7 +167,7 @@ export function ApplicationForm({
         <select
           {...fieldProps("status")}
           required
-          defaultValue={state?.values.status ?? "applied"}
+          defaultValue={values.status ?? ""}
         >
           {statuses.map((key) => (
             <option key={key} value={key}>
@@ -167,7 +183,7 @@ export function ApplicationForm({
           {...fieldProps("applied_at")}
           type="date"
           required
-          defaultValue={state?.values.applied_at ?? defaultAppliedAt}
+          defaultValue={values.applied_at ?? ""}
         />
         <FieldError
           id={errorId("applied_at")}
@@ -182,7 +198,7 @@ export function ApplicationForm({
           inputMode="numeric"
           maxLength={10}
           autoComplete="off"
-          defaultValue={state?.values.salary_min ?? ""}
+          defaultValue={values.salary_min ?? ""}
         />
         <FieldError
           id={errorId("salary_min")}
@@ -197,7 +213,7 @@ export function ApplicationForm({
           inputMode="numeric"
           maxLength={10}
           autoComplete="off"
-          defaultValue={state?.values.salary_max ?? ""}
+          defaultValue={values.salary_max ?? ""}
         />
         <FieldError
           id={errorId("salary_max")}
@@ -208,7 +224,7 @@ export function ApplicationForm({
         <label htmlFor="salary_currency">Currency</label>
         <select
           {...fieldProps("salary_currency")}
-          defaultValue={state?.values.salary_currency ?? ""}
+          defaultValue={values.salary_currency ?? ""}
         >
           <option value="">Not specified</option>
           {currencies.map((currency) => (
@@ -226,7 +242,7 @@ export function ApplicationForm({
         <label htmlFor="salary_source">Salary source</label>
         <select
           {...fieldProps("salary_source")}
-          defaultValue={state?.values.salary_source ?? ""}
+          defaultValue={values.salary_source ?? ""}
         >
           <option value="">Not specified</option>
           {salarySources.map((key) => (
@@ -241,7 +257,7 @@ export function ApplicationForm({
         />
       </div>
       <button disabled={isPending}>
-        {isPending ? "Adding..." : "Add application"}
+        {isPending ? "Saving..." : submitLabel}
       </button>
     </form>
   );
