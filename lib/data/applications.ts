@@ -51,7 +51,7 @@ export async function listApplications({
   let query = supabase
     .from("applications")
     .select(
-      "id, company, role, source, source_detail, work_mode, location, salary_min, salary_max, salary_currency, status, applied_at",
+      "id, company, role, source, source_detail, work_mode, location, job_url, salary_min, salary_max, salary_currency, status, applied_at",
     )
     .eq("user_id", user.id);
 
@@ -138,6 +138,19 @@ export async function updateApplication(
 
   if (error) throw new Error("Failed to update application", { cause: error });
   return data !== null;
+}
+
+export async function deleteApplication(id: string) {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("applications")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) throw new Error("Failed to delete application", { cause: error });
 }
 
 const companyCollator = new Intl.Collator("en-US");
