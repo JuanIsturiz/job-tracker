@@ -140,6 +140,19 @@ export async function updateApplication(
   return data !== null;
 }
 
+export async function deleteApplication(id: string) {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("applications")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) throw new Error("Failed to delete application", { cause: error });
+}
+
 const companyCollator = new Intl.Collator("en-US");
 
 export async function listCompanies() {

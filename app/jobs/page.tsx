@@ -1,4 +1,5 @@
 import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
+import { DeleteApplicationDialog } from "@/app/jobs/_components/delete-application-dialog";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
 import {
   emptyApplicationFilters,
@@ -249,6 +250,11 @@ const ApplicationsTable = async ({
                     >
                       Edit
                     </Link>
+                    <DeleteApplicationDialog
+                      id={application.id}
+                      role={application.role}
+                      company={application.company}
+                    />
                   </td>
                 </tr>
               );

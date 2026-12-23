@@ -5,7 +5,11 @@ import {
   type ApplicationFormValues,
   dropUnusedSourceDetail,
 } from "@/lib/applications/application-form-schema";
-import { createApplication, updateApplication } from "@/lib/data/applications";
+import {
+  createApplication,
+  deleteApplication,
+  updateApplication,
+} from "@/lib/data/applications";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import * as z from "zod";
@@ -65,4 +69,9 @@ export async function editApplication(
 
   revalidatePath("/jobs");
   redirect("/jobs");
+}
+
+export async function removeApplication(id: string) {
+  await deleteApplication(id);
+  revalidatePath("/jobs");
 }
