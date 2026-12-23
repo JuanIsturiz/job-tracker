@@ -219,7 +219,10 @@ const ApplicationsTable = async ({
               return (
                 <tr key={application.id} className="*:px-3 *:py-1">
                   <td>
-                    <Link href={`/jobs/${application.id}`}>
+                    <Link
+                      href={`/jobs/${application.id}`}
+                      aria-label={`${application.role} at ${application.company}`}
+                    >
                       <TruncatedText
                         className="max-w-36"
                         text={application.company}
