@@ -138,6 +138,11 @@ export function ApplicationForm({
             message={errorFor("source_detail")}
           />
         </div>
+        {defaultValues.source_detail && (
+          <p className="group-has-[option[value=other]:checked]:hidden">
+            “{defaultValues.source_detail}” will be removed when you save.
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor="work_mode">Work mode</label>

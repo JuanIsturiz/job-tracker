@@ -42,6 +42,7 @@ const applicationColumns: {
   { label: "Salary", sortColumn: "salary" },
   { label: "Status", sortColumn: "status" },
   { label: "Applied", sortColumn: "applied_at" },
+  { label: "Actions" },
 ];
 
 const applicationTabEmptyStates = {
@@ -241,6 +242,14 @@ const ApplicationsTable = async ({
                   </td>
                   <td>{getStatusLabel(application.status)}</td>
                   <td>{formatCalendarDate(application.applied_at)}</td>
+                  <td>
+                    <Link
+                      href={`/jobs/${application.id}/edit`}
+                      aria-label={`Edit ${application.role} at ${application.company}`}
+                    >
+                      Edit
+                    </Link>
+                  </td>
                 </tr>
               );
             })
