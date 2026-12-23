@@ -51,7 +51,7 @@ export async function listApplications({
   let query = supabase
     .from("applications")
     .select(
-      "id, company, role, source, source_detail, work_mode, location, salary_min, salary_max, salary_currency, status, applied_at",
+      "id, company, role, source, source_detail, work_mode, location, job_url, salary_min, salary_max, salary_currency, status, applied_at",
     )
     .eq("user_id", user.id);
 

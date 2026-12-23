@@ -1,5 +1,5 @@
 import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
-import { DeleteApplicationDialog } from "@/app/jobs/_components/delete-application-dialog";
+import { ApplicationRowMenu } from "@/app/jobs/_components/application-row-menu";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
 import {
   emptyApplicationFilters,
@@ -244,16 +244,11 @@ const ApplicationsTable = async ({
                   <td>{getStatusLabel(application.status)}</td>
                   <td>{formatCalendarDate(application.applied_at)}</td>
                   <td>
-                    <Link
-                      href={`/jobs/${application.id}/edit`}
-                      aria-label={`Edit ${application.role} at ${application.company}`}
-                    >
-                      Edit
-                    </Link>
-                    <DeleteApplicationDialog
+                    <ApplicationRowMenu
                       id={application.id}
                       role={application.role}
                       company={application.company}
+                      jobUrl={application.job_url}
                     />
                   </td>
                 </tr>
