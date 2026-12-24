@@ -2,8 +2,8 @@
 
 import { FieldError } from "@/app/jobs/_components/field-error";
 import type { EventFormState } from "@/app/jobs/actions";
-import type { EventField } from "@/lib/applications/event-form-schema";
 import { eventTypeLabels, eventTypes } from "@/lib/applications/options";
+import { getFieldHelpers } from "@/lib/field-helpers";
 import { useActionState } from "react";
 
 type EventFormProps = {
@@ -18,18 +18,7 @@ export function EventForm({ action, today }: EventFormProps) {
   const [state, formAction, isPending] = useActionState(action, null);
   const values = state?.values ?? { occurred_at: today };
 
-  const errorFor = (field: EventField) => state?.fieldErrors[field]?.[0];
-  const errorId = (field: EventField) => `${field}-error`;
-
-  const fieldProps = (field: EventField) => {
-    const hasError = Boolean(errorFor(field));
-    return {
-      id: field,
-      name: field,
-      "aria-invalid": hasError,
-      "aria-describedby": hasError ? errorId(field) : undefined,
-    };
-  };
+  const { errorFor, errorId, fieldProps } = getFieldHelpers(state?.fieldErrors);
 
   return (
     <form action={formAction} key={JSON.stringify(values)}>

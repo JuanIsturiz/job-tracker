@@ -1,10 +1,7 @@
 "use client";
 import { FieldError } from "@/app/jobs/_components/field-error";
 import type { ApplicationFormState } from "@/app/jobs/actions";
-import type {
-  ApplicationField,
-  ApplicationFormValues,
-} from "@/lib/applications/application-form-schema";
+import type { ApplicationFormValues } from "@/lib/applications/application-form-schema";
 import {
   currencies,
   salarySourceLabels,
@@ -14,6 +11,7 @@ import {
   workModeLabels,
   workModes,
 } from "@/lib/applications/options";
+import { getFieldHelpers } from "@/lib/field-helpers";
 import { useActionState } from "react";
 
 type ApplicationFormProps = {
@@ -35,18 +33,7 @@ export function ApplicationForm({
   const [state, formAction, isPending] = useActionState(action, null);
   const values = state?.values ?? defaultValues;
 
-  const errorFor = (field: ApplicationField) => state?.fieldErrors[field]?.[0];
-  const errorId = (field: ApplicationField) => `${field}-error`;
-
-  const fieldProps = (field: ApplicationField) => {
-    const hasError = Boolean(errorFor(field));
-    return {
-      id: field,
-      name: field,
-      "aria-invalid": hasError,
-      "aria-describedby": hasError ? errorId(field) : undefined,
-    };
-  };
+  const { errorFor, errorId, fieldProps } = getFieldHelpers(state?.fieldErrors);
 
   return (
     // React 19 resets selects to their first-render value after an action; remounting applies the submitted values
