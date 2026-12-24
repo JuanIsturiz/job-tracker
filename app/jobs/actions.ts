@@ -10,6 +10,7 @@ import {
   deleteApplication,
   updateApplication,
 } from "@/lib/data/applications";
+import { getFormValues } from "@/lib/form-values";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import * as z from "zod";
@@ -18,15 +19,6 @@ export type ApplicationFormState = {
   fieldErrors: Partial<Record<ApplicationField, string[]>>;
   values: ApplicationFormValues;
 } | null;
-
-function getFormValues(formData: FormData) {
-  const values: ApplicationFormValues = {};
-  for (const key of applicationFormSchema.keyof().options) {
-    const value = formData.get(key);
-    if (typeof value === "string") values[key] = value;
-  }
-  return values;
-}
 
 export async function addApplication(
   _prevState: ApplicationFormState,
@@ -39,7 +31,7 @@ export async function addApplication(
   if (error)
     return {
       fieldErrors: z.flattenError(error).fieldErrors,
-      values: getFormValues(formData),
+      values: getFormValues(formData, applicationFormSchema.keyof().options),
     };
 
   await createApplication(dropUnusedSourceDetail(data));
@@ -61,7 +53,7 @@ export async function editApplication(
   if (error)
     return {
       fieldErrors: z.flattenError(error).fieldErrors,
-      values: getFormValues(formData),
+      values: getFormValues(formData, applicationFormSchema.keyof().options),
     };
 
   const isUpdated = await updateApplication(id, dropUnusedSourceDetail(data));
