@@ -1,0 +1,19 @@
+import "server-only";
+import { requireUser } from "@/lib/auth/require-user";
+import { createClient } from "@/lib/supabase/server";
+
+export async function listApplicationEvents(applicationId: string) {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("application_events")
+    .select("id, type, occurred_at, notes")
+    .eq("application_id", applicationId)
+    .order("occurred_at", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error)
+    throw new Error("Failed to list application events", { cause: error });
+  return data;
+}

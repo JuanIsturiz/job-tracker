@@ -1,10 +1,12 @@
 import {
   formatSalary,
   formatSource,
+  getEventTypeLabel,
   getSalarySourceLabel,
   getStatusLabel,
   getWorkModeLabel,
 } from "@/lib/applications/options";
+import { listApplicationEvents } from "@/lib/data/application-events";
 import { getApplication } from "@/lib/data/applications";
 import { formatCalendarDate } from "@/lib/dates";
 import Link from "next/link";
@@ -32,6 +34,7 @@ const ApplicationDetails = async ({
   const { id } = await params;
   const application = await getApplication(id);
   if (!application) notFound();
+  const events = await listApplicationEvents(id);
 
   return (
     <>
@@ -82,6 +85,32 @@ const ApplicationDetails = async ({
           </div>
         )}
       </dl>
+      <section>
+        <h2>Timeline</h2>
+        <ol>
+          <li>
+            <p>
+              Applied ·{" "}
+              <time dateTime={application.applied_at}>
+                {formatCalendarDate(application.applied_at)}
+              </time>
+            </p>
+          </li>
+          {events.map((event) => (
+            <li key={event.id}>
+              <p>
+                {getEventTypeLabel(event.type)} ·{" "}
+                <time dateTime={event.occurred_at}>
+                  {formatCalendarDate(event.occurred_at)}
+                </time>
+              </p>
+              {event.notes && (
+                <p className="whitespace-pre-line">{event.notes}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
     </>
   );
 };

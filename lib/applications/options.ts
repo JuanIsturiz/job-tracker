@@ -151,3 +151,30 @@ export function formatSalary({
   if (salary_min === salary_max) return fmt.format(salary_min);
   return fmt.formatRange(salary_min, salary_max);
 }
+
+export const eventTypes = [
+  "replied",
+  "interview",
+  "offer",
+  "rejected",
+  "withdrawn",
+  "follow_up",
+  "note",
+] as const;
+
+export type EventType = (typeof eventTypes)[number];
+
+export const eventTypeLabels = {
+  replied: "Recruiter replied",
+  interview: "Interview",
+  offer: "Offer",
+  rejected: "Rejected",
+  withdrawn: "Withdrew",
+  follow_up: "Follow-up",
+  note: "Note",
+} as const satisfies Record<EventType, string>;
+
+export function getEventTypeLabel(eventType: string) {
+  if (!isKeyOf(eventTypeLabels, eventType)) return eventType;
+  return eventTypeLabels[eventType];
+}
