@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "applications": {
+            "application_events": {
+                  Row: {
+                    "application_id": string,"created_at": string,"id": string,"notes": string | null,"occurred_at": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"id"?: string,"notes"?: string | null,"occurred_at": string,"type": string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"id"?: string,"notes"?: string | null,"occurred_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_events_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"applications": {
                   Row: {
                     "applied_at": string,"company": string,"created_at": string,"id": string,"job_url": string | null,"location": string | null,"role": string,"salary_currency": string | null,"salary_max": number | null,"salary_min": number | null,"salary_sort_amount": number | null,"salary_source": string | null,"search_text": string | null,"source": string,"source_detail": string | null,"status": string,"updated_at": string,"user_id": string,"work_mode": string
                   }
