@@ -1,4 +1,5 @@
 "use client";
+import { FieldError } from "@/app/jobs/_components/field-error";
 import type { ApplicationFormState } from "@/app/jobs/actions";
 import type {
   ApplicationField,
@@ -245,17 +246,3 @@ export function ApplicationForm({
     </form>
   );
 }
-
-type FieldErrorProps = {
-  id: string;
-  message?: string;
-};
-
-const FieldError = ({ id, message }: FieldErrorProps) => {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-red-500">
-      {message}
-    </p>
-  );
-};
