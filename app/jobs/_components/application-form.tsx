@@ -10,8 +10,6 @@ import {
   salarySources,
   sourceLabels,
   sources,
-  statuses,
-  statusLabels,
   workModeLabels,
   workModes,
 } from "@/lib/applications/options";
@@ -161,21 +159,6 @@ export function ApplicationForm({
           ))}
         </select>
         <FieldError id={errorId("work_mode")} message={errorFor("work_mode")} />
-      </div>
-      <div>
-        <label htmlFor="status">Status</label>
-        <select
-          {...fieldProps("status")}
-          required
-          defaultValue={values.status ?? ""}
-        >
-          {statuses.map((key) => (
-            <option key={key} value={key}>
-              {statusLabels[key]}
-            </option>
-          ))}
-        </select>
-        <FieldError id={errorId("status")} message={errorFor("status")} />
       </div>
       <div>
         <label htmlFor="applied_at">Date applied</label>

@@ -3,7 +3,6 @@ import {
   currencies,
   salarySources,
   sources,
-  statuses,
   workModes,
 } from "@/lib/applications/options";
 
@@ -54,7 +53,6 @@ export const applicationFormSchema = z
       .max(100, "Use 100 characters or fewer"),
     source: z.enum(sources, "Pick a source"),
     work_mode: z.enum(workModes, "Pick a work mode"),
-    status: z.enum(statuses, "Pick a status"),
     applied_at: z.iso.date("Enter a valid date"),
     location: optionalShortText,
     job_url: z

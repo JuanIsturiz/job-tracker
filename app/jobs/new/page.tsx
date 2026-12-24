@@ -29,7 +29,7 @@ const NewApplicationForm = async () => {
   return (
     <ApplicationForm
       action={addApplication}
-      defaultValues={{ applied_at: today, status: "applied" }}
+      defaultValues={{ applied_at: today }}
       submitLabel="Add application"
       companies={companies}
     />
