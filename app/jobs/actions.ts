@@ -1,4 +1,5 @@
 "use server";
+import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   type ApplicationField,
   applicationFormSchema,
@@ -6,10 +7,21 @@ import {
   dropUnusedSourceDetail,
 } from "@/lib/applications/application-form-schema";
 import {
+  type EventField,
+  type EventFormValues,
+  getEventFormSchema,
+} from "@/lib/applications/event-form-schema";
+import {
+  createApplicationEvent,
+  deleteApplicationEvent,
+} from "@/lib/data/application-events";
+import {
   createApplication,
   deleteApplication,
   updateApplication,
 } from "@/lib/data/applications";
+import { getTodayInTimeZone } from "@/lib/dates";
+import { getFormValues } from "@/lib/form-values";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import * as z from "zod";
@@ -18,15 +30,6 @@ export type ApplicationFormState = {
   fieldErrors: Partial<Record<ApplicationField, string[]>>;
   values: ApplicationFormValues;
 } | null;
-
-function getFormValues(formData: FormData) {
-  const values: ApplicationFormValues = {};
-  for (const key of applicationFormSchema.keyof().options) {
-    const value = formData.get(key);
-    if (typeof value === "string") values[key] = value;
-  }
-  return values;
-}
 
 export async function addApplication(
   _prevState: ApplicationFormState,
@@ -39,7 +42,7 @@ export async function addApplication(
   if (error)
     return {
       fieldErrors: z.flattenError(error).fieldErrors,
-      values: getFormValues(formData),
+      values: getFormValues(formData, applicationFormSchema.keyof().options),
     };
 
   await createApplication(dropUnusedSourceDetail(data));
@@ -61,7 +64,7 @@ export async function editApplication(
   if (error)
     return {
       fieldErrors: z.flattenError(error).fieldErrors,
-      values: getFormValues(formData),
+      values: getFormValues(formData, applicationFormSchema.keyof().options),
     };
 
   const isUpdated = await updateApplication(id, dropUnusedSourceDetail(data));
@@ -73,5 +76,41 @@ export async function editApplication(
 
 export async function removeApplication(id: string) {
   await deleteApplication(id);
+  revalidatePath("/jobs");
+}
+
+export type EventFormState = {
+  fieldErrors: Partial<Record<EventField, string[]>>;
+  values: EventFormValues;
+} | null;
+
+export async function addEvent(
+  applicationId: string,
+  _prevState: EventFormState,
+  formData: FormData,
+): Promise<EventFormState> {
+  const eventFormSchema = getEventFormSchema(
+    getTodayInTimeZone(DEFAULT_TIME_ZONE),
+  );
+  const { data, error } = eventFormSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (error)
+    return {
+      fieldErrors: z.flattenError(error).fieldErrors,
+      values: getFormValues(formData, eventFormSchema.keyof().options),
+    };
+
+  await createApplicationEvent(applicationId, data);
+
+  revalidatePath(`/jobs/${applicationId}`);
+  revalidatePath("/jobs");
+  return null;
+}
+
+export async function removeEvent(applicationId: string, eventId: string) {
+  await deleteApplicationEvent(applicationId, eventId);
+  revalidatePath(`/jobs/${applicationId}`);
   revalidatePath("/jobs");
 }

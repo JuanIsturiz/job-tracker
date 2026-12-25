@@ -1,6 +1,7 @@
 import "server-only";
 import { requireUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
+import type { EventFormData } from "@/lib/applications/event-form-schema";
 
 export async function listApplicationEvents(applicationId: string) {
   await requireUser();
@@ -16,4 +17,34 @@ export async function listApplicationEvents(applicationId: string) {
   if (error)
     throw new Error("Failed to list application events", { cause: error });
   return data;
+}
+
+export async function createApplicationEvent(
+  applicationId: string,
+  event: EventFormData,
+) {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("application_events")
+    .insert({ ...event, application_id: applicationId });
+
+  if (error) throw new Error("Failed to create event", { cause: error });
+}
+
+export async function deleteApplicationEvent(
+  applicationId: string,
+  eventId: string,
+) {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("application_events")
+    .delete()
+    .eq("id", eventId)
+    .eq("application_id", applicationId);
+
+  if (error) throw new Error("Failed to delete event", { cause: error });
 }

@@ -1,20 +1,17 @@
 "use client";
+import { FieldError } from "@/app/jobs/_components/field-error";
 import type { ApplicationFormState } from "@/app/jobs/actions";
-import type {
-  ApplicationField,
-  ApplicationFormValues,
-} from "@/lib/applications/application-form-schema";
+import type { ApplicationFormValues } from "@/lib/applications/application-form-schema";
 import {
   currencies,
   salarySourceLabels,
   salarySources,
   sourceLabels,
   sources,
-  statuses,
-  statusLabels,
   workModeLabels,
   workModes,
 } from "@/lib/applications/options";
+import { getFieldHelpers } from "@/lib/field-helpers";
 import { useActionState } from "react";
 
 type ApplicationFormProps = {
@@ -36,18 +33,7 @@ export function ApplicationForm({
   const [state, formAction, isPending] = useActionState(action, null);
   const values = state?.values ?? defaultValues;
 
-  const errorFor = (field: ApplicationField) => state?.fieldErrors[field]?.[0];
-  const errorId = (field: ApplicationField) => `${field}-error`;
-
-  const fieldProps = (field: ApplicationField) => {
-    const hasError = Boolean(errorFor(field));
-    return {
-      id: field,
-      name: field,
-      "aria-invalid": hasError,
-      "aria-describedby": hasError ? errorId(field) : undefined,
-    };
-  };
+  const { errorFor, errorId, fieldProps } = getFieldHelpers(state?.fieldErrors);
 
   return (
     // React 19 resets selects to their first-render value after an action; remounting applies the submitted values
@@ -163,21 +149,6 @@ export function ApplicationForm({
         <FieldError id={errorId("work_mode")} message={errorFor("work_mode")} />
       </div>
       <div>
-        <label htmlFor="status">Status</label>
-        <select
-          {...fieldProps("status")}
-          required
-          defaultValue={values.status ?? ""}
-        >
-          {statuses.map((key) => (
-            <option key={key} value={key}>
-              {statusLabels[key]}
-            </option>
-          ))}
-        </select>
-        <FieldError id={errorId("status")} message={errorFor("status")} />
-      </div>
-      <div>
         <label htmlFor="applied_at">Date applied</label>
         <input
           {...fieldProps("applied_at")}
@@ -262,17 +233,3 @@ export function ApplicationForm({
     </form>
   );
 }
-
-type FieldErrorProps = {
-  id: string;
-  message?: string;
-};
-
-const FieldError = ({ id, message }: FieldErrorProps) => {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-red-500">
-      {message}
-    </p>
-  );
-};

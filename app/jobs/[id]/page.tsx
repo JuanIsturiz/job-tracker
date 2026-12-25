@@ -1,3 +1,6 @@
+import { EventForm } from "@/app/jobs/_components/event-form";
+import { addEvent, removeEvent } from "@/app/jobs/actions";
+import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   formatSalary,
   formatSource,
@@ -8,7 +11,7 @@ import {
 } from "@/lib/applications/options";
 import { listApplicationEvents } from "@/lib/data/application-events";
 import { getApplication } from "@/lib/data/applications";
-import { formatCalendarDate } from "@/lib/dates";
+import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -35,6 +38,7 @@ const ApplicationDetails = async ({
   const application = await getApplication(id);
   if (!application) notFound();
   const events = await listApplicationEvents(id);
+  const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
 
   return (
     <>
@@ -107,9 +111,17 @@ const ApplicationDetails = async ({
               {event.notes && (
                 <p className="whitespace-pre-line">{event.notes}</p>
               )}
+              <form action={removeEvent.bind(null, id, event.id)}>
+                <button
+                  aria-label={`Delete ${getEventTypeLabel(event.type)}, ${formatCalendarDate(event.occurred_at)}`}
+                >
+                  Delete
+                </button>
+              </form>
             </li>
           ))}
         </ol>
+        <EventForm action={addEvent.bind(null, id)} today={today} />
       </section>
     </>
   );
