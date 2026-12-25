@@ -1,5 +1,5 @@
 import type { Status } from "@/lib/applications/options";
-import type { SearchParamValue } from "@/lib/applications/sort";
+import type { SearchParamValue } from "@/lib/search-params";
 
 export const applicationTabs = ["active", "closed", "all"] as const;
 export type ApplicationTab = (typeof applicationTabs)[number];

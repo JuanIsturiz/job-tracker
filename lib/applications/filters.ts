@@ -7,11 +7,11 @@ import {
   workModes,
 } from "@/lib/applications/options";
 import { parseSearch } from "@/lib/applications/search";
-import type { SearchParamValue } from "@/lib/applications/sort";
 import {
   type ApplicationTab,
   getApplicationTabStatuses,
 } from "@/lib/applications/tabs";
+import type { SearchParamValue } from "@/lib/search-params";
 
 export type ApplicationFilters = {
   statuses: Status[];
