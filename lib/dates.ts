@@ -1,3 +1,5 @@
+const MILLISECONDS_IN_A_DAY = 86_400_000;
+
 // applied_at is a calendar day ("2026-12-09"), parsed as UTC midnight; formatting in UTC keeps the same day on any server or browser.
 const calendarFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -24,4 +26,8 @@ export function getTodayInTimeZone(timeZone: string): string {
     throw new Error(`Could not get today's date in ${timeZone}`);
 
   return `${year}-${month}-${day}`;
+}
+
+export function getDaysBetween(from: string, to: string) {
+  return (Date.parse(to) - Date.parse(from)) / MILLISECONDS_IN_A_DAY;
 }

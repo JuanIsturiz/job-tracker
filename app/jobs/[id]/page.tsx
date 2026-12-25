@@ -8,11 +8,11 @@ import {
   removeRequirement,
 } from "@/app/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
+import { getApplicationStatusLabel } from "@/lib/applications/ghosted";
 import {
   formatSource,
   getEventTypeLabel,
   getSalarySourceLabel,
-  getStatusLabel,
   getWorkModeLabel,
   requirementMatches,
   requirementMatchLabels,
@@ -57,6 +57,12 @@ const ApplicationDetails = async ({
     listRequirementSuggestions(),
   ]);
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
+  const lastFollowUp = events.findLast((event) => event.type === "follow_up");
+
+  const statusLabel = getApplicationStatusLabel(
+    { ...application, lastFollowUpAt: lastFollowUp?.occurred_at ?? null },
+    today,
+  );
 
   return (
     <>
@@ -78,7 +84,7 @@ const ApplicationDetails = async ({
       <dl>
         <div>
           <dt>Status</dt>
-          <dd>{getStatusLabel(application.status)}</dd>
+          <dd>{statusLabel}</dd>
         </div>
         <div>
           <dt>Date applied</dt>

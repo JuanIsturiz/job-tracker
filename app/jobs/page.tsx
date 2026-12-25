@@ -1,17 +1,15 @@
 import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
 import { ApplicationRowMenu } from "@/app/jobs/_components/application-row-menu";
 import { TruncatedText } from "@/app/jobs/_components/truncated-text";
+import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   emptyApplicationFilters,
   hasApplicationFilters,
   parseApplicationFilters,
 } from "@/lib/applications/filters";
+import { getApplicationStatusLabel } from "@/lib/applications/ghosted";
 import { getApplicationsHref } from "@/lib/applications/href";
-import {
-  formatSource,
-  getStatusLabel,
-  getWorkModeLabel,
-} from "@/lib/applications/options";
+import { formatSource, getWorkModeLabel } from "@/lib/applications/options";
 import { formatSalary } from "@/lib/applications/salary";
 import {
   type ApplicationSortColumn,
@@ -27,7 +25,7 @@ import {
   parseApplicationTab,
 } from "@/lib/applications/tabs";
 import { listApplications } from "@/lib/data/applications";
-import { formatCalendarDate } from "@/lib/dates";
+import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -100,6 +98,7 @@ const ApplicationsTable = async ({
     tab: currentTab,
     filters,
   });
+  const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
   const emptyState = applicationTabEmptyStates[currentTab];
   return (
     <div>
@@ -246,7 +245,7 @@ const ApplicationsTable = async ({
                   <td className="whitespace-nowrap">
                     {formatSalary(application)}
                   </td>
-                  <td>{getStatusLabel(application.status)}</td>
+                  <td>{getApplicationStatusLabel(application, today)}</td>
                   <td>{formatCalendarDate(application.applied_at)}</td>
                   <td>
                     <ApplicationRowMenu
