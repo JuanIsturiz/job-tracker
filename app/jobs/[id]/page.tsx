@@ -1,5 +1,11 @@
 import { EventForm } from "@/app/jobs/_components/event-form";
-import { addEvent, removeEvent } from "@/app/jobs/actions";
+import { RequirementForm } from "@/app/jobs/_components/requirement-form";
+import {
+  addEvent,
+  addRequirement,
+  removeEvent,
+  removeRequirement,
+} from "@/app/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   formatSalary,
@@ -12,7 +18,10 @@ import {
 } from "@/lib/applications/options";
 import { formatRequirementScore } from "@/lib/applications/requirements";
 import { listApplicationEvents } from "@/lib/data/application-events";
-import { listApplicationRequirements } from "@/lib/data/application-requirements";
+import {
+  listApplicationRequirements,
+  listRequirementSuggestions,
+} from "@/lib/data/application-requirements";
 import { getApplication } from "@/lib/data/applications";
 import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
@@ -40,8 +49,11 @@ const ApplicationDetails = async ({
   const { id } = await params;
   const application = await getApplication(id);
   if (!application) notFound();
-  const events = await listApplicationEvents(id);
-  const requirements = await listApplicationRequirements(id);
+  const [events, requirements, requirementSuggestions] = await Promise.all([
+    listApplicationEvents(id),
+    listApplicationRequirements(id),
+    listRequirementSuggestions(),
+  ]);
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
 
   return (
@@ -108,12 +120,24 @@ const ApplicationDetails = async ({
                     {requirement.requirement} ·{" "}
                     {getRequirementMatchLabel(requirement.match)}
                   </p>
+                  <form
+                    action={removeRequirement.bind(null, id, requirement.id)}
+                  >
+                    <button aria-label={`Delete ${requirement.requirement}`}>
+                      Delete
+                    </button>
+                  </form>
                 </li>
               ))}
             </ul>
           </>
         )}
+        <RequirementForm
+          action={addRequirement.bind(null, id)}
+          suggestions={requirementSuggestions}
+        />
       </section>
+
       <hr />
       <section>
         <h2>Timeline</h2>

@@ -12,9 +12,18 @@ import {
   getEventFormSchema,
 } from "@/lib/applications/event-form-schema";
 import {
+  type RequirementField,
+  type RequirementFormValues,
+  requirementFormSchema,
+} from "@/lib/applications/requirement-form-schema";
+import {
   createApplicationEvent,
   deleteApplicationEvent,
 } from "@/lib/data/application-events";
+import {
+  createApplicationRequirement,
+  deleteApplicationRequirement,
+} from "@/lib/data/application-requirements";
 import {
   createApplication,
   deleteApplication,
@@ -113,4 +122,38 @@ export async function removeEvent(applicationId: string, eventId: string) {
   await deleteApplicationEvent(applicationId, eventId);
   revalidatePath(`/jobs/${applicationId}`);
   revalidatePath("/jobs");
+}
+
+export type RequirementFormState = {
+  fieldErrors: Partial<Record<RequirementField, string[]>>;
+  values: RequirementFormValues;
+} | null;
+
+export async function addRequirement(
+  applicationId: string,
+  _prevState: RequirementFormState,
+  formData: FormData,
+): Promise<RequirementFormState> {
+  const { data, error } = requirementFormSchema.safeParse(
+    Object.fromEntries(formData),
+  );
+
+  if (error)
+    return {
+      fieldErrors: z.flattenError(error).fieldErrors,
+      values: getFormValues(formData, requirementFormSchema.keyof().options),
+    };
+
+  await createApplicationRequirement(applicationId, data);
+
+  revalidatePath(`/jobs/${applicationId}`);
+  return null;
+}
+
+export async function removeRequirement(
+  applicationId: string,
+  requirementId: string,
+) {
+  await deleteApplicationRequirement(applicationId, requirementId);
+  revalidatePath(`/jobs/${applicationId}`);
 }
