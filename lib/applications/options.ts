@@ -188,9 +188,3 @@ export const requirementMatchLabels = {
   partial: "Partial",
   no: "Doesn't meet",
 } as const satisfies Record<RequirementMatch, string>;
-
-export function getRequirementMatchLabel(requirementMatch: string) {
-  if (!isKeyOf(requirementMatchLabels, requirementMatch))
-    return requirementMatch;
-  return requirementMatchLabels[requirementMatch];
-}

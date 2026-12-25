@@ -23,6 +23,7 @@ import {
 import {
   createApplicationRequirement,
   deleteApplicationRequirement,
+  updateApplicationRequirement,
 } from "@/lib/data/application-requirements";
 import {
   createApplication,
@@ -148,6 +149,16 @@ export async function addRequirement(
 
   revalidatePath(`/jobs/${applicationId}`);
   return null;
+}
+
+export async function editRequirement(
+  applicationId: string,
+  requirementId: string,
+  formData: FormData,
+) {
+  const match = requirementFormSchema.shape.match.parse(formData.get("match"));
+  await updateApplicationRequirement(applicationId, requirementId, match);
+  revalidatePath(`/jobs/${applicationId}`);
 }
 
 export async function removeRequirement(

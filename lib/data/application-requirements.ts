@@ -2,6 +2,7 @@ import "server-only";
 import { requireUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
 import type { RequirementFormData } from "@/lib/applications/requirement-form-schema";
+import type { RequirementMatch } from "@/lib/applications/options";
 
 export async function listApplicationRequirements(applicationId: string) {
   await requireUser();
@@ -34,6 +35,39 @@ export async function createApplicationRequirement(
   if (error) throw new Error("Failed to create requirement", { cause: error });
 }
 
+export async function updateApplicationRequirement(
+  applicationId: string,
+  requirementId: string,
+  match: RequirementMatch,
+) {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("application_requirements")
+    .update({ match })
+    .eq("id", requirementId)
+    .eq("application_id", applicationId);
+
+  if (error) throw new Error("Failed to update requirement", { cause: error });
+}
+
+export async function deleteApplicationRequirement(
+  applicationId: string,
+  requirementId: string,
+) {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("application_requirements")
+    .delete()
+    .eq("id", requirementId)
+    .eq("application_id", applicationId);
+
+  if (error) throw new Error("Failed to delete requirement", { cause: error });
+}
+
 const requirementCollator = new Intl.Collator("en-US");
 
 export async function listRequirementSuggestions() {
@@ -51,20 +85,4 @@ export async function listRequirementSuggestions() {
     data.map((requirement) => requirement.requirement),
   );
   return Array.from(uniqueRequirements).sort(requirementCollator.compare);
-}
-
-export async function deleteApplicationRequirement(
-  applicationId: string,
-  requirementId: string,
-) {
-  await requireUser();
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("application_requirements")
-    .delete()
-    .eq("id", requirementId)
-    .eq("application_id", applicationId);
-
-  if (error) throw new Error("Failed to delete requirement", { cause: error });
 }

@@ -3,6 +3,7 @@ import { RequirementForm } from "@/app/jobs/_components/requirement-form";
 import {
   addEvent,
   addRequirement,
+  editRequirement,
   removeEvent,
   removeRequirement,
 } from "@/app/jobs/actions";
@@ -11,10 +12,11 @@ import {
   formatSalary,
   formatSource,
   getEventTypeLabel,
-  getRequirementMatchLabel,
   getSalarySourceLabel,
   getStatusLabel,
   getWorkModeLabel,
+  requirementMatches,
+  requirementMatchLabels,
 } from "@/lib/applications/options";
 import { formatRequirementScore } from "@/lib/applications/requirements";
 import { listApplicationEvents } from "@/lib/data/application-events";
@@ -116,10 +118,26 @@ const ApplicationDetails = async ({
             <ul>
               {requirements.map((requirement) => (
                 <li key={requirement.id}>
-                  <p>
-                    {requirement.requirement} ·{" "}
-                    {getRequirementMatchLabel(requirement.match)}
-                  </p>
+                  <p>{requirement.requirement}</p>
+                  <form
+                    action={editRequirement.bind(null, id, requirement.id)}
+                    key={requirement.match}
+                  >
+                    <select
+                      name="match"
+                      aria-label={`Match of ${requirement.requirement}`}
+                      defaultValue={requirement.match}
+                    >
+                      {requirementMatches.map((key) => (
+                        <option key={key} value={key}>
+                          {requirementMatchLabels[key]}
+                        </option>
+                      ))}
+                    </select>
+                    <button aria-label={`Update ${requirement.requirement}`}>
+                      Update
+                    </button>
+                  </form>
                   <form
                     action={removeRequirement.bind(null, id, requirement.id)}
                   >
