@@ -3,7 +3,7 @@ import * as z from "zod";
 
 export const requirementFormSchema = z.object({
   match: z.enum(requirementMatches, "Pick a match"),
-  requirement: z
+  description: z
     .string("Enter a requirement")
     .trim()
     .min(1, "Enter a requirement")

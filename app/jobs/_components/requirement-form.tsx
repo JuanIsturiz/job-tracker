@@ -26,15 +26,15 @@ export function RequirementForm({ action, suggestions }: RequirementFormProps) {
   return (
     <form action={formAction} key={JSON.stringify(values)}>
       <div>
-        <label htmlFor="requirement">Requirement</label>
+        <label htmlFor="description">Requirement</label>
         <input
-          {...fieldProps("requirement")}
+          {...fieldProps("description")}
           type="text"
           maxLength={200}
           autoComplete="off"
           required
           list="requirement-suggestions"
-          defaultValue={values.requirement ?? ""}
+          defaultValue={values.description ?? ""}
         />
         <datalist id="requirement-suggestions">
           {suggestions.map((suggestion) => (
@@ -42,8 +42,8 @@ export function RequirementForm({ action, suggestions }: RequirementFormProps) {
           ))}
         </datalist>
         <FieldError
-          id={errorId("requirement")}
-          message={errorFor("requirement")}
+          id={errorId("description")}
+          message={errorFor("description")}
         />
       </div>
       <div>

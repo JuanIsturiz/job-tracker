@@ -16,7 +16,7 @@ insert into public.applications (id, user_id, company, role, source, work_mode, 
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '22222222-2222-2222-2222-222222222222', 'Pepsi', 'Graphic Designer', 'referral', 'on_site', '2026-12-01');
 
 -- updated_at is set to an old date, so a test can see the trigger refresh it
-insert into public.application_requirements (application_id, requirement, match, updated_at) values
+insert into public.application_requirements (application_id, description, match, updated_at) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Payroll', 'no', '2026-12-01 10:00:00+00'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Photoshop', 'no', '2026-12-01 10:00:00+00');
 
@@ -26,24 +26,24 @@ set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}'
 
 -- ===== Updates (as Alice) =====
 
-update public.application_requirements set match = 'meets' where requirement = 'Payroll';
+update public.application_requirements set match = 'meets' where description = 'Payroll';
 
 select is(
-  (select match from public.application_requirements where requirement = 'Payroll'),
+  (select match from public.application_requirements where description = 'Payroll'),
   'meets',
   'Alice can change the match of her requirement'
 );
 
 -- now() is the same for the whole transaction, so the trigger's value matches exactly
 select is(
-  (select updated_at from public.application_requirements where requirement = 'Payroll'),
+  (select updated_at from public.application_requirements where description = 'Payroll'),
   now(),
   'Changing the match refreshes updated_at'
 );
 
 -- Blocked by the column grant (only match can be updated), not by RLS: the row is hers
 select throws_ok(
-  $$ update public.application_requirements set requirement = 'Excel' where requirement = 'Payroll' $$,
+  $$ update public.application_requirements set description = 'Excel' where description = 'Payroll' $$,
   '42501', null,
   'Alice cannot change the text of her requirement'
 );
@@ -56,7 +56,7 @@ select is_empty(
 );
 
 select throws_ok(
-  $$ insert into public.application_requirements (application_id, requirement, match)
+  $$ insert into public.application_requirements (application_id, description, match)
      values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Illustrator', 'no') $$,
   '42501', null,
   'Alice cannot add a requirement to Bob''s application'
@@ -68,7 +68,7 @@ update public.application_requirements set match = 'meets' where application_id 
 
 reset role;
 select is(
-  (select match from public.application_requirements where requirement = 'Photoshop'),
+  (select match from public.application_requirements where description = 'Photoshop'),
   'no',
   'Alice cannot change the match of Bob''s requirement'
 );

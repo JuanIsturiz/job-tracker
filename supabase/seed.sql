@@ -153,10 +153,10 @@ join public.applications
 -- Requirements: only four applications have a checklist, the rest show the empty state.
 -- Some repeat across applications (React, TypeScript, English B2) for the suggestions later.
 -- position spreads created_at, or every row would share now() and have no fixed order.
-insert into public.application_requirements (application_id, requirement, match, created_at)
+insert into public.application_requirements (application_id, description, match, created_at)
 select
   applications.id,
-  checklist.requirement,
+  checklist.description,
   checklist.match,
   now() - interval '1 hour' + checklist.position * interval '1 second'
 from (values
@@ -178,7 +178,7 @@ from (values
   -- long text (wrapping)
   ('Platzi', 'Next.js Developer', 1, 'Experience working with designers and product managers in a remote team, writing clear technical documents and presenting your work every two weeks', 'meets'),
   ('Platzi', 'Next.js Developer', 2, 'Video streaming', 'no')
-) as checklist (company, role, position, requirement, match)
+) as checklist (company, role, position, description, match)
 join public.applications
   on applications.company = checklist.company
   and applications.role = checklist.role

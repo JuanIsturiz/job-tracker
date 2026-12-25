@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"application_requirements": {
                   Row: {
-                    "application_id": string,"created_at": string,"id": string,"match": string,"requirement": string,"updated_at": string
+                    "application_id": string,"created_at": string,"description": string,"id": string,"match": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "application_id": string,"created_at"?: string,"id"?: string,"match": string,"requirement": string,"updated_at"?: string
+                    "application_id": string,"created_at"?: string,"description": string,"id"?: string,"match": string,"updated_at"?: string
                   }
                   Update: {
-                    "application_id"?: string,"created_at"?: string,"id"?: string,"match"?: string,"requirement"?: string,"updated_at"?: string
+                    "application_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"match"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

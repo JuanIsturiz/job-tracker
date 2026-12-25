@@ -10,7 +10,7 @@ export async function listApplicationRequirements(applicationId: string) {
 
   const { data, error } = await supabase
     .from("application_requirements")
-    .select("id, match, requirement")
+    .select("id, match, description")
     .eq("application_id", applicationId)
     .order("created_at", { ascending: true });
 
@@ -77,12 +77,12 @@ export async function listRequirementSuggestions() {
   // No user filter: the table has no user_id, so RLS alone limits this to the user's own rows
   const { data, error } = await supabase
     .from("application_requirements")
-    .select("requirement");
+    .select("description");
 
   if (error) throw new Error("Failed to list requirements", { cause: error });
 
   const uniqueRequirements = new Set(
-    data.map((requirement) => requirement.requirement),
+    data.map((requirement) => requirement.description),
   );
   return Array.from(uniqueRequirements).sort(requirementCollator.compare);
 }
