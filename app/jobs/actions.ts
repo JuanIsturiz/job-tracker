@@ -3,17 +3,14 @@ import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   type ApplicationField,
   applicationFormSchema,
-  type ApplicationFormValues,
   dropUnusedSourceDetail,
 } from "@/lib/applications/application-form-schema";
 import {
   type EventField,
-  type EventFormValues,
   getEventFormSchema,
 } from "@/lib/applications/event-form-schema";
 import {
   type RequirementField,
-  type RequirementFormValues,
   requirementFormSchema,
 } from "@/lib/applications/requirement-form-schema";
 import {
@@ -31,15 +28,13 @@ import {
   updateApplication,
 } from "@/lib/data/applications";
 import { getTodayInTimeZone } from "@/lib/dates";
+import type { FormState } from "@/lib/form-state";
 import { getFormValues } from "@/lib/form-values";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import * as z from "zod";
 
-export type ApplicationFormState = {
-  fieldErrors: Partial<Record<ApplicationField, string[]>>;
-  values: ApplicationFormValues;
-} | null;
+export type ApplicationFormState = FormState<ApplicationField>;
 
 export async function addApplication(
   _prevState: ApplicationFormState,
@@ -89,10 +84,7 @@ export async function removeApplication(id: string) {
   revalidatePath("/jobs");
 }
 
-export type EventFormState = {
-  fieldErrors: Partial<Record<EventField, string[]>>;
-  values: EventFormValues;
-} | null;
+export type EventFormState = FormState<EventField>;
 
 export async function addEvent(
   applicationId: string,
@@ -125,10 +117,7 @@ export async function removeEvent(applicationId: string, eventId: string) {
   revalidatePath("/jobs");
 }
 
-export type RequirementFormState = {
-  fieldErrors: Partial<Record<RequirementField, string[]>>;
-  values: RequirementFormValues;
-} | null;
+export type RequirementFormState = FormState<RequirementField>;
 
 export async function addRequirement(
   applicationId: string,

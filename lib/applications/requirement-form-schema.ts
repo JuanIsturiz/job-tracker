@@ -12,4 +12,3 @@ export const requirementFormSchema = z.object({
 
 export type RequirementFormData = z.infer<typeof requirementFormSchema>;
 export type RequirementField = keyof RequirementFormData;
-export type RequirementFormValues = Partial<Record<RequirementField, string>>;
