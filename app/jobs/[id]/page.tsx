@@ -118,14 +118,14 @@ const ApplicationDetails = async ({
             <ul>
               {requirements.map((requirement) => (
                 <li key={requirement.id}>
-                  <p>{requirement.requirement}</p>
+                  <p>{requirement.description}</p>
                   <form
                     action={editRequirement.bind(null, id, requirement.id)}
                     key={requirement.match}
                   >
                     <select
                       name="match"
-                      aria-label={`Match of ${requirement.requirement}`}
+                      aria-label={`Match of ${requirement.description}`}
                       defaultValue={requirement.match}
                     >
                       {requirementMatches.map((key) => (
@@ -134,14 +134,14 @@ const ApplicationDetails = async ({
                         </option>
                       ))}
                     </select>
-                    <button aria-label={`Update ${requirement.requirement}`}>
+                    <button aria-label={`Update ${requirement.description}`}>
                       Update
                     </button>
                   </form>
                   <form
                     action={removeRequirement.bind(null, id, requirement.id)}
                   >
-                    <button aria-label={`Delete ${requirement.requirement}`}>
+                    <button aria-label={`Delete ${requirement.description}`}>
                       Delete
                     </button>
                   </form>
