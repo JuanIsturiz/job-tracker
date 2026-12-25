@@ -149,3 +149,37 @@ join public.applications
   on applications.company = event.company
   and applications.role = event.role
   and applications.user_id = '11111111-1111-4111-8111-111111111111';
+
+-- Requirements: only four applications have a checklist, the rest show the empty state.
+-- Some repeat across applications (React, TypeScript, English B2) for the suggestions later.
+-- position spreads created_at, or every row would share now() and have no fixed order.
+insert into public.application_requirements (application_id, requirement, match, created_at)
+select
+  applications.id,
+  checklist.requirement,
+  checklist.match,
+  now() - interval '1 hour' + checklist.position * interval '1 second'
+from (values
+  -- mixed: 5 of 7 met, 1 partial
+  ('Google', 'Senior Frontend Engineer', 1, 'React', 'meets'),
+  ('Google', 'Senior Frontend Engineer', 2, 'TypeScript', 'meets'),
+  ('Google', 'Senior Frontend Engineer', 3, 'Next.js', 'meets'),
+  ('Google', 'Senior Frontend Engineer', 4, 'English B2', 'meets'),
+  ('Google', 'Senior Frontend Engineer', 5, '4+ years of experience', 'meets'),
+  ('Google', 'Senior Frontend Engineer', 6, 'Web accessibility', 'partial'),
+  ('Google', 'Senior Frontend Engineer', 7, 'GraphQL', 'no'),
+  -- everything met: 3 of 3
+  ('Stripe', 'Frontend Engineer', 1, 'React', 'meets'),
+  ('Stripe', 'Frontend Engineer', 2, 'TypeScript', 'meets'),
+  ('Stripe', 'Frontend Engineer', 3, 'English B2', 'meets'),
+  -- nothing fully met: 0 of 2, 1 partial
+  ('Rappi', 'React Native Developer', 1, 'Swift', 'no'),
+  ('Rappi', 'React Native Developer', 2, 'App Store releases', 'partial'),
+  -- long text (wrapping)
+  ('Platzi', 'Next.js Developer', 1, 'Experience working with designers and product managers in a remote team, writing clear technical documents and presenting your work every two weeks', 'meets'),
+  ('Platzi', 'Next.js Developer', 2, 'Video streaming', 'no')
+) as checklist (company, role, position, requirement, match)
+join public.applications
+  on applications.company = checklist.company
+  and applications.role = checklist.role
+  and applications.user_id = '11111111-1111-4111-8111-111111111111';
