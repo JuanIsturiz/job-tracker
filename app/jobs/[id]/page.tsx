@@ -5,11 +5,14 @@ import {
   formatSalary,
   formatSource,
   getEventTypeLabel,
+  getRequirementMatchLabel,
   getSalarySourceLabel,
   getStatusLabel,
   getWorkModeLabel,
 } from "@/lib/applications/options";
+import { formatRequirementScore } from "@/lib/applications/requirements";
 import { listApplicationEvents } from "@/lib/data/application-events";
+import { listApplicationRequirements } from "@/lib/data/application-requirements";
 import { getApplication } from "@/lib/data/applications";
 import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
@@ -38,6 +41,7 @@ const ApplicationDetails = async ({
   const application = await getApplication(id);
   if (!application) notFound();
   const events = await listApplicationEvents(id);
+  const requirements = await listApplicationRequirements(id);
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
 
   return (
@@ -89,6 +93,28 @@ const ApplicationDetails = async ({
           </div>
         )}
       </dl>
+      <hr />
+      <section>
+        <h2>Requirements</h2>
+        {!requirements.length ? (
+          <p>No requirements yet.</p>
+        ) : (
+          <>
+            <p>{formatRequirementScore(requirements)}</p>
+            <ul>
+              {requirements.map((requirement) => (
+                <li key={requirement.id}>
+                  <p>
+                    {requirement.requirement} ·{" "}
+                    {getRequirementMatchLabel(requirement.match)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+      <hr />
       <section>
         <h2>Timeline</h2>
         <ol>

@@ -178,3 +178,19 @@ export function getEventTypeLabel(eventType: string) {
   if (!isKeyOf(eventTypeLabels, eventType)) return eventType;
   return eventTypeLabels[eventType];
 }
+
+export const requirementMatches = ["meets", "partial", "no"] as const;
+
+export type RequirementMatch = (typeof requirementMatches)[number];
+
+export const requirementMatchLabels = {
+  meets: "Meets",
+  partial: "Partial",
+  no: "Doesn't meet",
+} as const satisfies Record<RequirementMatch, string>;
+
+export function getRequirementMatchLabel(requirementMatch: string) {
+  if (!isKeyOf(requirementMatchLabels, requirementMatch))
+    return requirementMatch;
+  return requirementMatchLabels[requirementMatch];
+}
