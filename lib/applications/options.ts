@@ -1,8 +1,16 @@
-export function isKeyOf<T extends object>(
+function isKeyOf<T extends object>(
   obj: T,
   key: string,
 ): key is Extract<keyof T, string> {
   return Object.hasOwn(obj, key);
+}
+
+function getLabel<Key extends string>(
+  labels: Record<Key, string>,
+  key: string,
+) {
+  if (!isKeyOf(labels, key)) return key;
+  return labels[key];
 }
 
 export const sources = [
@@ -36,8 +44,7 @@ export const sourceLabels = {
 } as const satisfies Record<Source, string>;
 
 export function getSourceLabel(source: string) {
-  if (!isKeyOf(sourceLabels, source)) return source;
-  return sourceLabels[source];
+  return getLabel(sourceLabels, source);
 }
 
 export function formatSource(source: string, sourceDetail: string | null) {
@@ -56,8 +63,7 @@ export const workModeLabels = {
 } as const satisfies Record<WorkMode, string>;
 
 export function getWorkModeLabel(workMode: string) {
-  if (!isKeyOf(workModeLabels, workMode)) return workMode;
-  return workModeLabels[workMode];
+  return getLabel(workModeLabels, workMode);
 }
 
 export const statuses = [
@@ -81,8 +87,7 @@ export const statusLabels = {
 } as const satisfies Record<Status, string>;
 
 export function getStatusLabel(status: string) {
-  if (!isKeyOf(statusLabels, status)) return status;
-  return statusLabels[status];
+  return getLabel(statusLabels, status);
 }
 
 export const currencies = [
@@ -121,8 +126,7 @@ export const salarySourceLabels = {
 } as const satisfies Record<SalarySource, string>;
 
 export function getSalarySourceLabel(salarySource: string) {
-  if (!isKeyOf(salarySourceLabels, salarySource)) return salarySource;
-  return salarySourceLabels[salarySource];
+  return getLabel(salarySourceLabels, salarySource);
 }
 
 export const eventTypes = [
@@ -148,8 +152,7 @@ export const eventTypeLabels = {
 } as const satisfies Record<EventType, string>;
 
 export function getEventTypeLabel(eventType: string) {
-  if (!isKeyOf(eventTypeLabels, eventType)) return eventType;
-  return eventTypeLabels[eventType];
+  return getLabel(eventTypeLabels, eventType);
 }
 
 export const requirementMatches = ["meets", "partial", "no"] as const;
