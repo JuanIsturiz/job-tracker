@@ -11,7 +11,10 @@ import {
   type EventFormValues,
   getEventFormSchema,
 } from "@/lib/applications/event-form-schema";
-import { createApplicationEvent } from "@/lib/data/application-events";
+import {
+  createApplicationEvent,
+  deleteApplicationEvent,
+} from "@/lib/data/application-events";
 import {
   createApplication,
   deleteApplication,
@@ -104,4 +107,10 @@ export async function addEvent(
   revalidatePath(`/jobs/${applicationId}`);
   revalidatePath("/jobs");
   return null;
+}
+
+export async function removeEvent(applicationId: string, eventId: string) {
+  await deleteApplicationEvent(applicationId, eventId);
+  revalidatePath(`/jobs/${applicationId}`);
+  revalidatePath("/jobs");
 }

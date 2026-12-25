@@ -1,5 +1,5 @@
 import { EventForm } from "@/app/jobs/_components/event-form";
-import { addEvent } from "@/app/jobs/actions";
+import { addEvent, removeEvent } from "@/app/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   formatSalary,
@@ -111,6 +111,13 @@ const ApplicationDetails = async ({
               {event.notes && (
                 <p className="whitespace-pre-line">{event.notes}</p>
               )}
+              <form action={removeEvent.bind(null, id, event.id)}>
+                <button
+                  aria-label={`Delete ${getEventTypeLabel(event.type)}, ${formatCalendarDate(event.occurred_at)}`}
+                >
+                  Delete
+                </button>
+              </form>
             </li>
           ))}
         </ol>
