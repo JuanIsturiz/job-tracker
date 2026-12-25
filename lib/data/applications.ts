@@ -12,6 +12,7 @@ import type { ApplicationFilters } from "@/lib/applications/filters";
 import { getKeywords, removeAccents } from "@/lib/applications/search";
 import { getContainsPattern } from "@/lib/supabase/ilike";
 import * as z from "zod";
+import { getUniqueSorted } from "@/lib/unique-sorted";
 
 type ApplicationSortClause = {
   column: keyof Tables<"applications">;
@@ -153,8 +154,6 @@ export async function deleteApplication(id: string) {
   if (error) throw new Error("Failed to delete application", { cause: error });
 }
 
-const companyCollator = new Intl.Collator("en-US");
-
 export async function listCompanies() {
   const user = await requireUser();
   const supabase = await createClient();
@@ -166,8 +165,5 @@ export async function listCompanies() {
 
   if (error) throw new Error("Failed to list companies", { cause: error });
 
-  const uniqueCompanies = new Set(
-    data.map((application) => application.company),
-  );
-  return Array.from(uniqueCompanies).sort(companyCollator.compare);
+  return getUniqueSorted(data.map((application) => application.company));
 }

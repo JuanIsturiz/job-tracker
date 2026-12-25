@@ -17,4 +17,3 @@ export function getEventFormSchema(today: string) {
 
 export type EventFormData = z.infer<ReturnType<typeof getEventFormSchema>>;
 export type EventField = keyof EventFormData;
-export type EventFormValues = Partial<Record<EventField, string>>;

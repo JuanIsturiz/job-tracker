@@ -1,4 +1,4 @@
-import type { SearchParamValue } from "@/lib/applications/sort";
+import type { SearchParamValue } from "@/lib/search-params";
 
 export const MAX_SEARCH_LENGTH = 100;
 

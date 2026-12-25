@@ -1,3 +1,5 @@
+import type { SearchParamValue } from "@/lib/search-params";
+
 export type SortDirection = "asc" | "desc";
 
 const applicationSortColumns = [
@@ -29,8 +31,6 @@ function isApplicationSortColumn(
 ): value is ApplicationSortColumn {
   return (applicationSortColumns as readonly string[]).includes(value);
 }
-
-export type SearchParamValue = string | string[] | undefined;
 
 export type ApplicationSort = {
   column: ApplicationSortColumn;

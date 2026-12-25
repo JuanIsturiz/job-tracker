@@ -8,11 +8,11 @@ import {
 } from "@/lib/applications/filters";
 import { getApplicationsHref } from "@/lib/applications/href";
 import {
-  formatSalary,
   formatSource,
   getStatusLabel,
   getWorkModeLabel,
 } from "@/lib/applications/options";
+import { formatSalary } from "@/lib/applications/salary";
 import {
   type ApplicationSortColumn,
   defaultApplicationSort,

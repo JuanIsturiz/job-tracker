@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth/require-user";
 import { createClient } from "@/lib/supabase/server";
 import type { RequirementFormData } from "@/lib/applications/requirement-form-schema";
 import type { RequirementMatch } from "@/lib/applications/options";
+import { getUniqueSorted } from "@/lib/unique-sorted";
 
 export async function listApplicationRequirements(applicationId: string) {
   await requireUser();
@@ -68,8 +69,6 @@ export async function deleteApplicationRequirement(
   if (error) throw new Error("Failed to delete requirement", { cause: error });
 }
 
-const requirementCollator = new Intl.Collator("en-US");
-
 export async function listRequirementSuggestions() {
   await requireUser();
   const supabase = await createClient();
@@ -81,8 +80,5 @@ export async function listRequirementSuggestions() {
 
   if (error) throw new Error("Failed to list requirements", { cause: error });
 
-  const uniqueRequirements = new Set(
-    data.map((requirement) => requirement.description),
-  );
-  return Array.from(uniqueRequirements).sort(requirementCollator.compare);
+  return getUniqueSorted(data.map((requirement) => requirement.description));
 }

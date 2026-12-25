@@ -9,7 +9,6 @@ import {
 } from "@/app/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
-  formatSalary,
   formatSource,
   getEventTypeLabel,
   getSalarySourceLabel,
@@ -19,6 +18,7 @@ import {
   requirementMatchLabels,
 } from "@/lib/applications/options";
 import { formatRequirementScore } from "@/lib/applications/requirements";
+import { formatSalary } from "@/lib/applications/salary";
 import { listApplicationEvents } from "@/lib/data/application-events";
 import {
   listApplicationRequirements,
