@@ -1,5 +1,12 @@
 import { EventForm } from "@/app/jobs/_components/event-form";
-import { addEvent, removeEvent } from "@/app/jobs/actions";
+import { RequirementForm } from "@/app/jobs/_components/requirement-form";
+import {
+  addEvent,
+  addRequirement,
+  editRequirement,
+  removeEvent,
+  removeRequirement,
+} from "@/app/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   formatSalary,
@@ -8,8 +15,15 @@ import {
   getSalarySourceLabel,
   getStatusLabel,
   getWorkModeLabel,
+  requirementMatches,
+  requirementMatchLabels,
 } from "@/lib/applications/options";
+import { formatRequirementScore } from "@/lib/applications/requirements";
 import { listApplicationEvents } from "@/lib/data/application-events";
+import {
+  listApplicationRequirements,
+  listRequirementSuggestions,
+} from "@/lib/data/application-requirements";
 import { getApplication } from "@/lib/data/applications";
 import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
@@ -37,7 +51,11 @@ const ApplicationDetails = async ({
   const { id } = await params;
   const application = await getApplication(id);
   if (!application) notFound();
-  const events = await listApplicationEvents(id);
+  const [events, requirements, requirementSuggestions] = await Promise.all([
+    listApplicationEvents(id),
+    listApplicationRequirements(id),
+    listRequirementSuggestions(),
+  ]);
   const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
 
   return (
@@ -89,6 +107,56 @@ const ApplicationDetails = async ({
           </div>
         )}
       </dl>
+      <hr />
+      <section>
+        <h2>Requirements</h2>
+        {!requirements.length ? (
+          <p>No requirements yet.</p>
+        ) : (
+          <>
+            <p>{formatRequirementScore(requirements)}</p>
+            <ul>
+              {requirements.map((requirement) => (
+                <li key={requirement.id}>
+                  <p>{requirement.requirement}</p>
+                  <form
+                    action={editRequirement.bind(null, id, requirement.id)}
+                    key={requirement.match}
+                  >
+                    <select
+                      name="match"
+                      aria-label={`Match of ${requirement.requirement}`}
+                      defaultValue={requirement.match}
+                    >
+                      {requirementMatches.map((key) => (
+                        <option key={key} value={key}>
+                          {requirementMatchLabels[key]}
+                        </option>
+                      ))}
+                    </select>
+                    <button aria-label={`Update ${requirement.requirement}`}>
+                      Update
+                    </button>
+                  </form>
+                  <form
+                    action={removeRequirement.bind(null, id, requirement.id)}
+                  >
+                    <button aria-label={`Delete ${requirement.requirement}`}>
+                      Delete
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <RequirementForm
+          action={addRequirement.bind(null, id)}
+          suggestions={requirementSuggestions}
+        />
+      </section>
+
+      <hr />
       <section>
         <h2>Timeline</h2>
         <ol>
