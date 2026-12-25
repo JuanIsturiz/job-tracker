@@ -35,7 +35,7 @@ export function SignInForm() {
       </form>
       <div>
         <p>
-          Don&apos;t have an accout yet? Go to{" "}
+          Don&apos;t have an account yet? Go to{" "}
           <Link href="/sign-up" className="underline">
             sign up
           </Link>
