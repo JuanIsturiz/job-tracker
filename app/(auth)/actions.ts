@@ -25,7 +25,6 @@ export async function signUp(
   const res = await supabase.auth.signUp({
     email: credentials.email,
     password: credentials.password,
-    options: { emailRedirectTo: "http://localhost:3000/auth/confirm" },
   });
   if (res.error) return { error: res.error.message };
   return { success: true };

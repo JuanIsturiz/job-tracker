@@ -6,7 +6,7 @@ import { cache } from "react";
 async function fetchUser() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
-  if (error) console.log(error);
+  if (error) console.error(error);
   if (!data || error) redirect("/sign-in");
   return {
     id: data.claims.sub,
