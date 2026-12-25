@@ -52,9 +52,15 @@ export async function listApplications({
   let query = supabase
     .from("applications")
     .select(
-      "id, company, role, source, source_detail, work_mode, location, job_url, salary_min, salary_max, salary_currency, status, applied_at",
+      "id, company, role, source, source_detail, work_mode, location, job_url, salary_min, salary_max, salary_currency, status, applied_at, application_events(occurred_at)",
     )
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("application_events.type", "follow_up")
+    .order("occurred_at", {
+      referencedTable: "application_events",
+      ascending: false,
+    })
+    .limit(1, { referencedTable: "application_events" });
 
   const statuses = getApplicationTabStatuses(tab);
   if (statuses) query = query.in("status", statuses);
@@ -89,7 +95,11 @@ export async function listApplications({
 
   const { data, error } = await query;
   if (error) throw new Error("Failed to list applications", { cause: error });
-  return data;
+
+  return data.map(({ application_events, ...application }) => ({
+    ...application,
+    lastFollowUpAt: application_events[0]?.occurred_at ?? null,
+  }));
 }
 
 export async function getApplication(id: string) {

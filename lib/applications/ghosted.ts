@@ -21,7 +21,8 @@ export function getApplicationStatusLabel(
   application: IsGhostedParams,
   today: string,
 ) {
+  const statusLabel = getStatusLabel(application.status);
   return isGhosted(application, today)
-    ? "Ghosted"
-    : getStatusLabel(application.status);
+    ? `${statusLabel} (Ghosted)`
+    : statusLabel;
 }
