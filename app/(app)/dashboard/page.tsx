@@ -13,9 +13,6 @@ import { getSourceLabel } from "@/lib/applications/options";
 export default function Dashboard() {
   return (
     <div>
-      <p>
-        Go to <Link href="/jobs">Jobs</Link>
-      </p>
       <Suspense fallback={<p>Loading...</p>}>
         <CurrentUser />
       </Suspense>
