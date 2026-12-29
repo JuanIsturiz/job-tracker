@@ -3,7 +3,12 @@ import { SignOutForm } from "@/app/(auth)/_components/sign-out-form";
 import { requireUser } from "@/lib/auth/require-user";
 import Link from "next/link";
 import { listApplicationsForStats } from "@/lib/data/applications";
-import { formatResponseRate, getResponseRate } from "@/lib/applications/stats";
+import {
+  formatResponseRate,
+  getResponseRate,
+  getSourceCounts,
+} from "@/lib/applications/stats";
+import { getSourceLabel } from "@/lib/applications/options";
 
 export default function Dashboard() {
   return (
@@ -35,22 +40,35 @@ const CurrentUser = async () => {
 const ApplicationStats = async () => {
   const applications = await listApplicationsForStats();
   const responseRate = formatResponseRate(getResponseRate(applications));
+  const sourceCounts = getSourceCounts(applications);
   return (
-    <dl>
+    <div>
+      <dl>
+        <div>
+          <dt>Total applications</dt>
+          <dd>{applications.length}</dd>
+        </div>
+        <div>
+          <dt>Active interviews</dt>
+          <dd>
+            {applications.filter((a) => a.status === "interviewing").length}
+          </dd>
+        </div>
+        <div>
+          <dt>Response rate</dt>
+          <dd>{responseRate}</dd>
+        </div>
+      </dl>
       <div>
-        <dt>Total applications</dt>
-        <dd>{applications.length}</dd>
+        <h2>Applications by source</h2>
+        <ul>
+          {sourceCounts.map((source) => (
+            <li key={source.source}>
+              {getSourceLabel(source.source)} · {source.count}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div>
-        <dt>Active interviews</dt>
-        <dd>
-          {applications.filter((a) => a.status === "interviewing").length}
-        </dd>
-      </div>
-      <div>
-        <dt>Response rate</dt>
-        <dd>{responseRate}</dd>
-      </div>
-    </dl>
+    </div>
   );
 };

@@ -1,4 +1,8 @@
-import { formatResponseRate, getResponseRate } from "@/lib/applications/stats";
+import {
+  formatResponseRate,
+  getResponseRate,
+  getSourceCounts,
+} from "@/lib/applications/stats";
 import { describe, expect, it } from "vitest";
 
 describe("getResponseRate", () => {
@@ -65,5 +69,37 @@ describe("formatResponseRate", () => {
 
   it("rounds to a whole percentage", () => {
     expect(formatResponseRate(8 / 13)).toBe("62%");
+  });
+});
+
+describe("getSourceCounts", () => {
+  it("lists the most used source first", () => {
+    const applications = [
+      { source: "linkedin" },
+      { source: "indeed" },
+      { source: "indeed" },
+    ];
+    expect(getSourceCounts(applications)).toStrictEqual([
+      { source: "indeed", count: 2 },
+      { source: "linkedin", count: 1 },
+    ]);
+  });
+
+  it("keeps the order of the sources list when counts are equal", () => {
+    const applications = [
+      { source: "referral" },
+      { source: "indeed" },
+      { source: "linkedin" },
+    ];
+
+    expect(getSourceCounts(applications)).toStrictEqual([
+      { source: "linkedin", count: 1 },
+      { source: "indeed", count: 1 },
+      { source: "referral", count: 1 },
+    ]);
+  });
+
+  it("is empty when there are no applications", () => {
+    expect(getSourceCounts([])).toStrictEqual([]);
   });
 });
