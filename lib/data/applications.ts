@@ -177,3 +177,18 @@ export async function listCompanies() {
 
   return getUniqueSorted(data.map((application) => application.company));
 }
+
+export async function listApplicationsForStats() {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("applications")
+    .select("source, status, application_events(type)")
+    .eq("user_id", user.id);
+
+  if (error)
+    throw new Error("Failed to list applications for stats", { cause: error });
+
+  return data;
+}
