@@ -1,12 +1,12 @@
-import { EventForm } from "@/app/jobs/_components/event-form";
-import { RequirementForm } from "@/app/jobs/_components/requirement-form";
+import { EventForm } from "@/app/(app)/jobs/_components/event-form";
+import { RequirementForm } from "@/app/(app)/jobs/_components/requirement-form";
 import {
   addEvent,
   addRequirement,
   editRequirement,
   removeEvent,
   removeRequirement,
-} from "@/app/jobs/actions";
+} from "@/app/(app)/jobs/actions";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getApplicationStatusLabel } from "@/lib/applications/ghosted";
 import {

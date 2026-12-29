@@ -3,9 +3,9 @@ import { requireUser } from "@/lib/auth/require-user";
 import Link from "next/link";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getTodayInTimeZone } from "@/lib/dates";
-import { ApplicationForm } from "@/app/jobs/_components/application-form";
+import { ApplicationForm } from "@/app/(app)/jobs/_components/application-form";
 import { listCompanies } from "@/lib/data/applications";
-import { addApplication } from "@/app/jobs/actions";
+import { addApplication } from "@/app/(app)/jobs/actions";
 
 export default function NewJob() {
   return (

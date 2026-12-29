@@ -1,7 +1,7 @@
 "use client";
 
-import { FieldError } from "@/app/jobs/_components/field-error";
-import type { RequirementFormState } from "@/app/jobs/actions";
+import { FieldError } from "@/app/(app)/jobs/_components/field-error";
+import type { RequirementFormState } from "@/app/(app)/jobs/actions";
 import {
   requirementMatches,
   requirementMatchLabels,
