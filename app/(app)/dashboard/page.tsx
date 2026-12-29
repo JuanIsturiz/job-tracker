@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { SignOutForm } from "@/app/(auth)/_components/sign-out-form";
-import { requireUser } from "@/lib/auth/require-user";
 import Link from "next/link";
 import { listApplicationsForStats } from "@/lib/data/applications";
 import {
@@ -13,26 +11,13 @@ import { getSourceLabel } from "@/lib/applications/options";
 export default function Dashboard() {
   return (
     <div>
-      <Suspense fallback={<p>Loading...</p>}>
-        <CurrentUser />
-      </Suspense>
+      <h1>Home</h1>
       <Suspense fallback={<p>Loading...</p>}>
         <ApplicationStats />
       </Suspense>
     </div>
   );
 }
-
-const CurrentUser = async () => {
-  const user = await requireUser();
-
-  return (
-    <div>
-      <h1>Logged in as {user.email ?? "Unknown email"}</h1>
-      <SignOutForm />
-    </div>
-  );
-};
 
 const ApplicationStats = async () => {
   const applications = await listApplicationsForStats();
