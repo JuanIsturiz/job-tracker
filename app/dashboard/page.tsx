@@ -39,6 +39,12 @@ const CurrentUser = async () => {
 
 const ApplicationStats = async () => {
   const applications = await listApplicationsForStats();
+  if (!applications.length)
+    return (
+      <p>
+        No applications yet. <Link href="/jobs/new">Add your first one.</Link>
+      </p>
+    );
   const responseRate = formatResponseRate(getResponseRate(applications));
   const sourceCounts = getSourceCounts(applications);
   return (
