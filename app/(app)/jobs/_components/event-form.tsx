@@ -1,7 +1,7 @@
 "use client";
 
-import { FieldError } from "@/app/jobs/_components/field-error";
-import type { EventFormState } from "@/app/jobs/actions";
+import { FieldError } from "@/app/(app)/jobs/_components/field-error";
+import type { EventFormState } from "@/app/(app)/jobs/actions";
 import { eventTypeLabels, eventTypes } from "@/lib/applications/options";
 import { getFieldHelpers } from "@/lib/field-helpers";
 import { useActionState } from "react";

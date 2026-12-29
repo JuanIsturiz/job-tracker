@@ -1,6 +1,6 @@
 "use client";
 
-import { removeApplication } from "@/app/jobs/actions";
+import { removeApplication } from "@/app/(app)/jobs/actions";
 import { type RefObject, useActionState, useId } from "react";
 
 type DeleteApplicationDialogProps = {

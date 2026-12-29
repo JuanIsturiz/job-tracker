@@ -1,6 +1,6 @@
 "use client";
 
-import { DeleteApplicationDialog } from "@/app/jobs/_components/delete-application-dialog";
+import { DeleteApplicationDialog } from "@/app/(app)/jobs/_components/delete-application-dialog";
 import Link from "next/link";
 import { useId, useRef } from "react";
 

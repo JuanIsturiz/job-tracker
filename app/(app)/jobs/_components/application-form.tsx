@@ -1,6 +1,6 @@
 "use client";
-import { FieldError } from "@/app/jobs/_components/field-error";
-import type { ApplicationFormState } from "@/app/jobs/actions";
+import { FieldError } from "@/app/(app)/jobs/_components/field-error";
+import type { ApplicationFormState } from "@/app/(app)/jobs/actions";
 import type { ApplicationFormValues } from "@/lib/applications/application-form-schema";
 import {
   currencies,

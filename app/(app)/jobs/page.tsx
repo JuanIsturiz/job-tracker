@@ -1,6 +1,6 @@
-import { ApplicationFiltersForm } from "@/app/jobs/_components/application-filters-form";
-import { ApplicationRowMenu } from "@/app/jobs/_components/application-row-menu";
-import { TruncatedText } from "@/app/jobs/_components/truncated-text";
+import { ApplicationFiltersForm } from "@/app/(app)/jobs/_components/application-filters-form";
+import { ApplicationRowMenu } from "@/app/(app)/jobs/_components/application-row-menu";
+import { TruncatedText } from "@/app/(app)/jobs/_components/truncated-text";
 import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   emptyApplicationFilters,

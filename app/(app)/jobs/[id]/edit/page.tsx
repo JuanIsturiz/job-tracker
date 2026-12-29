@@ -1,5 +1,5 @@
-import { ApplicationForm } from "@/app/jobs/_components/application-form";
-import { editApplication } from "@/app/jobs/actions";
+import { ApplicationForm } from "@/app/(app)/jobs/_components/application-form";
+import { editApplication } from "@/app/(app)/jobs/actions";
 import { getApplicationFormValues } from "@/lib/applications/application-form-schema";
 import { getApplication, listCompanies } from "@/lib/data/applications";
 import Link from "next/link";
