@@ -184,7 +184,7 @@ export async function listApplicationsForStats() {
 
   const { data, error } = await supabase
     .from("applications")
-    .select("source, status, application_events(type)")
+    .select("source, status, applied_at, application_events(type)")
     .eq("user_id", user.id);
 
   if (error)

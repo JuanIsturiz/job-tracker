@@ -1,4 +1,5 @@
 import { sources, type EventType } from "@/lib/applications/options";
+import { getWeekStart } from "@/lib/dates";
 import type { Tables } from "@/lib/supabase/database.types";
 
 const responseEventTypes: readonly string[] = [
@@ -44,4 +45,19 @@ export function getSourceCounts(applications: ApplicationWithSource[]) {
     .filter((source) => source.count !== 0)
     .sort((a, b) => b.count - a.count);
   return counts;
+}
+
+type ApplicationWithAppliedAt = Pick<Tables<"applications">, "applied_at">;
+
+export function countApplicationsThisWeek(
+  applications: ApplicationWithAppliedAt[],
+  today: string,
+) {
+  const monday = getWeekStart(today);
+  const applicationsWithinRange = applications.filter(
+    (application) =>
+      application.applied_at >= monday && application.applied_at <= today,
+  );
+
+  return applicationsWithinRange.length;
 }

@@ -2,11 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { listApplicationsForStats } from "@/lib/data/applications";
 import {
+  countApplicationsThisWeek,
   formatResponseRate,
   getResponseRate,
   getSourceCounts,
 } from "@/lib/applications/stats";
 import { getSourceLabel } from "@/lib/applications/options";
+import { getProfile } from "@/lib/data/profiles";
+import { getTodayInTimeZone } from "@/lib/dates";
 
 export default function Dashboard() {
   return (
@@ -20,7 +23,10 @@ export default function Dashboard() {
 }
 
 const ApplicationStats = async () => {
-  const applications = await listApplicationsForStats();
+  const [applications, { timeZone, weeklyGoal }] = await Promise.all([
+    listApplicationsForStats(),
+    getProfile(),
+  ]);
   if (!applications.length)
     return (
       <p>
@@ -29,8 +35,24 @@ const ApplicationStats = async () => {
     );
   const responseRate = formatResponseRate(getResponseRate(applications));
   const sourceCounts = getSourceCounts(applications);
+  const today = getTodayInTimeZone(timeZone);
+  const thisWeeksApplicationsCount = countApplicationsThisWeek(
+    applications,
+    today,
+  );
   return (
     <div>
+      <div>
+        <label htmlFor="weekly-goal-progress">Weekly goal</label>
+        <progress
+          id="weekly-goal-progress"
+          value={thisWeeksApplicationsCount}
+          max={weeklyGoal}
+        />
+        <p>
+          {thisWeeksApplicationsCount} of {weeklyGoal} this week
+        </p>
+      </div>
       <dl>
         <div>
           <dt>Total applications</dt>
