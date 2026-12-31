@@ -77,6 +77,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"timezone": string | null,"updated_at": string,"user_id": string,"weekly_goal": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"timezone"?: string | null,"updated_at"?: string,"user_id": string,"weekly_goal"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"timezone"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_goal"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/require-user";
 import Link from "next/link";
-import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getTodayInTimeZone } from "@/lib/dates";
 import { ApplicationForm } from "@/app/(app)/jobs/_components/application-form";
 import { listCompanies } from "@/lib/data/applications";
 import { addApplication } from "@/app/(app)/jobs/actions";
+import { getProfile } from "@/lib/data/profiles";
 
 export default function NewJob() {
   return (
@@ -23,8 +23,11 @@ export default function NewJob() {
 
 const NewApplicationForm = async () => {
   await requireUser();
-  const companies = await listCompanies();
-  const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
+  const [companies, { timeZone }] = await Promise.all([
+    listCompanies(),
+    getProfile(),
+  ]);
+  const today = getTodayInTimeZone(timeZone);
 
   return (
     <ApplicationForm

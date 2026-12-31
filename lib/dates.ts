@@ -31,3 +31,10 @@ export function getTodayInTimeZone(timeZone: string): string {
 export function getDaysBetween(from: string, to: string) {
   return (Date.parse(to) - Date.parse(from)) / MILLISECONDS_IN_A_DAY;
 }
+
+export function getWeekStart(date: string): string {
+  const weekDay = new Date(date).getUTCDay();
+  const daysToGoBack = weekDay === 0 ? 6 : weekDay - 1;
+  const monday = Date.parse(date) - daysToGoBack * MILLISECONDS_IN_A_DAY;
+  return new Date(monday).toISOString().slice(0, 10);
+}

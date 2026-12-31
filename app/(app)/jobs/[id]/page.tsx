@@ -7,7 +7,6 @@ import {
   removeEvent,
   removeRequirement,
 } from "@/app/(app)/jobs/actions";
-import { DEFAULT_TIME_ZONE } from "@/config/app";
 import { getApplicationStatusLabel } from "@/lib/applications/ghosted";
 import {
   formatSource,
@@ -25,6 +24,7 @@ import {
   listRequirementSuggestions,
 } from "@/lib/data/application-requirements";
 import { getApplication } from "@/lib/data/applications";
+import { getProfile } from "@/lib/data/profiles";
 import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,14 +51,15 @@ const ApplicationDetails = async ({
   const { id } = await params;
   const application = await getApplication(id);
   if (!application) notFound();
-  const [events, requirements, requirementSuggestions] = await Promise.all([
-    listApplicationEvents(id),
-    listApplicationRequirements(id),
-    listRequirementSuggestions(),
-  ]);
-  const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
+  const [events, requirements, requirementSuggestions, { timeZone }] =
+    await Promise.all([
+      listApplicationEvents(id),
+      listApplicationRequirements(id),
+      listRequirementSuggestions(),
+      getProfile(),
+    ]);
+  const today = getTodayInTimeZone(timeZone);
   const lastFollowUp = events.findLast((event) => event.type === "follow_up");
-
   const statusLabel = getApplicationStatusLabel(
     { ...application, lastFollowUpAt: lastFollowUp?.occurred_at ?? null },
     today,

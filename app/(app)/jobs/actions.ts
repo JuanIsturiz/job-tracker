@@ -1,5 +1,4 @@
 "use server";
-import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   type ApplicationField,
   applicationFormSchema,
@@ -27,6 +26,7 @@ import {
   deleteApplication,
   updateApplication,
 } from "@/lib/data/applications";
+import { getProfile } from "@/lib/data/profiles";
 import { getTodayInTimeZone } from "@/lib/dates";
 import type { FormState } from "@/lib/form-state";
 import { getFormValues } from "@/lib/form-values";
@@ -91,9 +91,8 @@ export async function addEvent(
   _prevState: EventFormState,
   formData: FormData,
 ): Promise<EventFormState> {
-  const eventFormSchema = getEventFormSchema(
-    getTodayInTimeZone(DEFAULT_TIME_ZONE),
-  );
+  const { timeZone } = await getProfile();
+  const eventFormSchema = getEventFormSchema(getTodayInTimeZone(timeZone));
   const { data, error } = eventFormSchema.safeParse(
     Object.fromEntries(formData),
   );

@@ -1,7 +1,6 @@
 import { ApplicationFiltersForm } from "@/app/(app)/jobs/_components/application-filters-form";
 import { ApplicationRowMenu } from "@/app/(app)/jobs/_components/application-row-menu";
 import { TruncatedText } from "@/app/(app)/jobs/_components/truncated-text";
-import { DEFAULT_TIME_ZONE } from "@/config/app";
 import {
   emptyApplicationFilters,
   hasApplicationFilters,
@@ -25,6 +24,7 @@ import {
   parseApplicationTab,
 } from "@/lib/applications/tabs";
 import { listApplications } from "@/lib/data/applications";
+import { getProfile } from "@/lib/data/profiles";
 import { formatCalendarDate, getTodayInTimeZone } from "@/lib/dates";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -93,12 +93,15 @@ const ApplicationsTable = async ({
   );
   const isDefaultView =
     !hasApplicationFilters(filters) && isDefaultApplicationSort(sorting);
-  const applications = await listApplications({
-    sort: sorting,
-    tab: currentTab,
-    filters,
-  });
-  const today = getTodayInTimeZone(DEFAULT_TIME_ZONE);
+  const [applications, { timeZone }] = await Promise.all([
+    listApplications({
+      sort: sorting,
+      tab: currentTab,
+      filters,
+    }),
+    getProfile(),
+  ]);
+  const today = getTodayInTimeZone(timeZone);
   const emptyState = applicationTabEmptyStates[currentTab];
   return (
     <div>

@@ -1,4 +1,5 @@
 import {
+  countApplicationsThisWeek,
   formatResponseRate,
   getResponseRate,
   getSourceCounts,
@@ -101,5 +102,38 @@ describe("getSourceCounts", () => {
 
   it("is empty when there are no applications", () => {
     expect(getSourceCounts([])).toStrictEqual([]);
+  });
+});
+
+describe("countApplicationsThisWeek", () => {
+  it("counts applications within range", () => {
+    const applications = [
+      {
+        applied_at: "2026-12-30",
+      },
+      {
+        applied_at: "2026-12-29",
+      },
+      {
+        applied_at: "2026-12-28",
+      },
+      {
+        applied_at: "2026-12-27",
+      },
+    ];
+    expect(countApplicationsThisWeek(applications, "2026-12-30")).toBe(3);
+  });
+
+  it("leaves out an application dated later this week", () => {
+    const applications = [
+      { applied_at: "2026-12-30" },
+      { applied_at: "2026-12-31" },
+    ];
+
+    expect(countApplicationsThisWeek(applications, "2026-12-30")).toBe(1);
+  });
+
+  it("is 0 when there are no applications", () => {
+    expect(countApplicationsThisWeek([], "2026-12-30")).toBe(0);
   });
 });
